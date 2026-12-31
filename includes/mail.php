@@ -1,7 +1,8 @@
 <?php
 /**
- * The low-stock email: one after each count, only when something is low
- * and only when it's switched on in Settings (off unless Bob turns it on).
+ * The low-stock email. By itself after a count, only when something is low
+ * and it's switched on in Settings (off unless Bob turns it on); or to
+ * whoever taps "Email this list to me" on the Reorder page, switch or not.
  * wp_mail() only (the site uses WP Mail SMTP); no hard-coded From.
  */
 
@@ -39,9 +40,11 @@ function cinv_email_to() {
  */
 function cinv_send_low_email( array $items ) {
 	$s = cinv_settings();
-	if ( ! $s['send_low'] ) {
-		return '';
-	}
+	return $s['send_low'] ? cinv_mail_low_list( $items, cinv_email_to() ) : '';
+}
+
+/** Sends the list of low items to one address. Returns 'none', 'sent' or 'failed'. */
+function cinv_mail_low_list( array $items, $to ) {
 	$low = array_values( array_filter( $items, function ( $i ) {
 		return $i['low'];
 	} ) );
@@ -58,5 +61,5 @@ function cinv_send_low_email( array $items ) {
 		. '<p><a href="' . esc_url( cinv_page_url() . '#reorder' ) . '">Open the reorder list</a></p></div>';
 	/* translators: %d: number of items */
 	$subject = sprintf( _n( 'Concession stand: %d item is low', 'Concession stand: %d items are low', count( $low ), 'concession-inventory' ), count( $low ) );
-	return wp_mail( cinv_email_to(), $subject, $html, array( 'Content-Type: text/html; charset=UTF-8' ) ) ? 'sent' : 'failed';
+	return wp_mail( $to, $subject, $html, array( 'Content-Type: text/html; charset=UTF-8' ) ) ? 'sent' : 'failed';
 }

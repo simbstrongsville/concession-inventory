@@ -13,6 +13,7 @@ add_action(
 		$routes = array(
 			array( 'GET', '/state', 'cinv_rest_state' ),
 			array( 'POST', '/(?P<kind>count|receive)', 'cinv_rest_save_batch' ),
+			array( 'POST', '/email-list', 'cinv_rest_email_list' ),
 			array( 'GET', '/history', 'cinv_rest_history' ),
 			array( 'GET', '/history/(?P<id>\d+)', 'cinv_rest_batch' ),
 			array( 'DELETE', '/history/(?P<id>\d+)', 'cinv_rest_delete_batch' ),
@@ -83,6 +84,20 @@ function cinv_rest_save_batch( WP_REST_Request $req ) {
 			'email_to' => cinv_email_to(),
 		)
 	);
+}
+
+/** "Email this list to me": to the address on the login that tapped it, nobody else. */
+function cinv_rest_email_list() {
+	$to = wp_get_current_user()->user_email;
+	if ( ! is_email( $to ) ) {
+		return new WP_Error( 'cinv_no_email', __( 'Your login has no email address. Add one to your WordPress profile.', 'concession-inventory' ), array( 'status' => 400 ) );
+	}
+	$state = cinv_state( true );
+	$sent  = cinv_mail_low_list( $state['items'], $to );
+	if ( 'failed' === $sent ) {
+		return new WP_Error( 'cinv_mail', __( 'The email could not be sent. Try again.', 'concession-inventory' ), array( 'status' => 500 ) );
+	}
+	return cinv_rest_ok( $state + array( 'email' => $sent, 'email_to' => $to ) );
 }
 
 function cinv_rest_history() {

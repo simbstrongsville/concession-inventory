@@ -1,7 +1,7 @@
 === Concession Inventory ===
 Requires at least: 6.3
 Requires PHP: 7.4
-Stable tag: 0.4.2
+Stable tag: 0.5.0
 License: GPL-2.0-or-later
 
 Simple inventory for the concession stand: count on a phone after each game, enter deliveries, and see what to reorder.
@@ -95,3 +95,7 @@ The Settings link is gone from the top of the phone page. Settings are in WordPr
 == Concession Inventory (0.4.2) ==
 
 Low-stock emails are off. To turn them on, go to Inventory > Settings, tick the box under "Low-stock email" and save. The Reorder page works the same either way.
+
+== Concession Inventory (0.5.0) ==
+
+Reorder page: tap "Email this list to me" to get the list at the email address on your own login. It works even when the automatic low-stock emails are off. The link to WordPress on that page is gone.

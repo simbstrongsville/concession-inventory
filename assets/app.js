@@ -174,10 +174,10 @@
 	function reorder() {
 		var low = S.items.filter(function (i) { return i.low; });
 		var unset = S.items.filter(function (i) { return i.low_level == null; }).length;
-		var h = low.length ? '<div class="tools"><button class="btn ghost" data-act="copy">Copy list</button></div>' + sections(low, function (i) {
+		var h = low.length ? '<div class="tools"><button class="btn" data-busy data-act="email">Email this list to me</button><button class="btn ghost" data-act="copy">Copy list</button></div>' + sections(low, function (i) {
 			return '<div class="row"><span class="info"><span class="name">' + esc(i.name) + '</span><br><span class="meta">Low level is ' + esc(fmt(i.low_level, i)) + '</span></span><span class="amt">' + amount(i.expected, i, '', ' left') + '</span></div>';
 		}) : '<p class="empty">Nothing is low right now.</p>';
-		if (unset) h += '<p class="lead">' + unset + ' ' + plural(unset, 'item') + ' ' + (unset === 1 ? 'has' : 'have') + ' no low level, so ' + (unset === 1 ? 'it' : 'they') + ' will never show here.' + (C.items ? ' You can set one in <a href="' + esc(C.items) + '">WordPress</a>.' : '') + '</p>';
+		if (unset) h += '<p class="lead">' + unset + ' ' + plural(unset, 'item') + ' ' + (unset === 1 ? 'has' : 'have') + ' no low level, so ' + (unset === 1 ? 'it' : 'they') + ' will never show here.</p>';
 		return h;
 	}
 
@@ -300,6 +300,13 @@
 		batch: function (b, id) { run(function () { return api('GET', '/history/' + id); }, function (d) { batchSheet(d); }); },
 		'ask-undo': function (b, id) { confirmSheet('Undo this entry?', 'Its numbers are deleted and the stock is worked out again without them.', 'Undo it', 'undo', id); },
 		undo: function (b, id) { run(function () { return api('DELETE', '/history/' + id); }, function (d) { S = d; closeSheet(); loadHistory(); render(); toast('Undone.'); }); },
+		email: function () {
+			run(function () { return api('POST', '/email-list'); }, function (d) {
+				S = d;
+				render();
+				toast(d.email === 'sent' ? 'List emailed to ' + d.email_to + '.' : 'Nothing is low right now, so no email was sent.');
+			});
+		},
 		copy: function () {
 			var text = S.items.filter(function (i) { return i.low; }).map(function (i) { return i.name + ' (' + fmt(i.expected, i) + ' left)'; }).join('\n');
 			if (!navigator.clipboard) { toast('Copying needs a secure (https) page.'); return; }

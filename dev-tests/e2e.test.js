@@ -170,6 +170,12 @@ const ok = (l, c, x) => { if (!c) fails++; console.log((c ? 'PASS ' : 'FAIL ') +
 	await tab('count');
 	ok('boxes empty again', await box('Hot dogs', 's').inputValue() === '');
 	await tab('reorder'); await shot('reorder');
+	ok('no WordPress link on reorder', await p.locator('main a').count() === 0);
+	wp('delete_option("cinv_dev_mails"); $s=cinv_settings(); $s["send_low"]=0; update_option("cinv_settings",$s);');
+	await p.click('text=Email this list to me'); await p.waitForSelector('#toast.on');
+	ok('says where it went', (await text('#toast')).includes('emailed to admin@example.com'), await text('#toast'));
+	ok('list emailed with the automatic email off', wp('$m=get_option("cinv_dev_mails"); echo count($m)." ".json_encode($m[0]["to"])." ".(strpos($m[0]["message"],"Hot dogs")?"dogs":"");') === '1 "admin@example.com" dogs', wp('echo json_encode(get_option("cinv_dev_mails"));'));
+	wp('$s=cinv_settings(); $s["send_low"]=1; update_option("cinv_settings",$s);');
 	ok('reorder lists hot dogs', (await text('main')).includes('39 left'), await text('main'));
 	await tab('history'); await p.waitForSelector('[data-act=batch]'); await shot('history');
 	await p.locator('[data-act=batch]').first().click(); await p.waitForSelector('.sheet');

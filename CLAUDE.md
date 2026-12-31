@@ -116,6 +116,9 @@ dev-tests/                 Not in the zip
   email, applied by `cinv_sort()`. Option `cinv_section_order` holds section
   names (new ones last); `items.sort` is the place in a section, 0 = nobody
   has dragged it yet, so A to Z.
+- Reorder has "Email this list to me" (0.5.0, Bob's request): `POST /email-list`,
+  always to the tapping login's own address, whatever `send_low` says. No link
+  to WordPress there (same request).
 - The list of Square sales not tied to any item was removed in 0.2.1 at Bob's
   request. Don't bring it back.
 - Items are only added, edited and removed in wp-admin > Inventory > Items
