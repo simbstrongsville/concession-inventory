@@ -72,6 +72,15 @@ const ok = (l, c, x) => { if (!c) fails++; console.log((c ? 'PASS ' : 'FAIL ') +
 	}
 	ok('ties survive an edit', (await line('Airheads').innerText()).includes('× 3'), await line('Airheads').innerText());
 	await line('Hot dogs').locator('.name').click();
+	ok('no unit: says singles', (await d.textContent('[name=low_unit] option')) === 'singles' && (await d.textContent('.cinv-tie label')).replace(/\s+/g, ' ').trim() === 'uses per sale');
+	await d.fill('#cinv-unit', 'bag'); await d.fill('.cinv-tie input', '0.1');
+	ok('names the unit', (await d.textContent('.cinv-tie label')).replace(/\s+/g, ' ').trim() === 'uses bag per sale' && (await d.textContent('[name=low_unit] option')) === 'bags');
+	await dshot('admin-unit');
+	await d.fill('.cinv-tie input', '2');
+	ok('plural over one', (await d.textContent('.cinv-per-unit')) === 'bags');
+	await d.click('#cinv-tie-more');
+	ok('new line names it too', (await d.locator('.cinv-per-unit').last().textContent()) === 'bag');
+	await d.reload();
 	ok('low level reopens in cases', await d.inputValue('#cinv-low') === '1' && await d.inputValue('[name=low_unit]') === 'case');
 	ok('two Square products tied', await d.locator('.cinv-tie').count() === 3);
 	await dshot('admin-edit');

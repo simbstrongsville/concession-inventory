@@ -291,7 +291,7 @@ function cinv_tie_row( $products, $tie = null ) {
 		/* translators: %s: product name */
 		echo '<option value="' . esc_attr( $id ) . '" selected>' . esc_html( $products ? sprintf( __( '%s (no longer in Square)', 'concession-inventory' ), $tie['name'] ) : $tie['name'] ) . '</option>';
 	}
-	echo '</select> <label>' . esc_html__( 'uses', 'concession-inventory' ) . ' <input type="number" name="tie_per[]" min="0.01" step="any" class="small-text" value="' . esc_attr( $tie ? $tie['per_sale'] : 1 ) . '"> ' . esc_html__( 'per sale', 'concession-inventory' ) . '</label></p>';
+	echo '</select> <label>' . esc_html__( 'uses', 'concession-inventory' ) . ' <input type="number" name="tie_per[]" min="0.01" step="any" class="small-text" value="' . esc_attr( $tie ? $tie['per_sale'] : 1 ) . '"> <span class="cinv-per-unit"></span> ' . esc_html__( 'per sale', 'concession-inventory' ) . '</label></p>';
 }
 
 function cinv_item_form( $id ) {
@@ -350,7 +350,7 @@ function cinv_item_form( $id ) {
 				<th scope="row"><label for="cinv-low"><?php esc_html_e( 'Low when it reaches', 'concession-inventory' ); ?></label></th>
 				<td>
 					<input id="cinv-low" name="low_level" type="number" min="0" step="any" class="small-text" value="<?php echo null === $i['low_level'] ? '' : esc_attr( $in_cases ? $i['low_level'] / $i['case_size'] : $i['low_level'] ); ?>">
-					<select name="low_unit" aria-label="<?php esc_attr_e( 'Low level in', 'concession-inventory' ); ?>"><option value="single"><?php esc_html_e( 'singles', 'concession-inventory' ); ?></option><option value="case" <?php selected( $in_cases ); ?>><?php esc_html_e( 'cases', 'concession-inventory' ); ?></option></select>
+					<select name="low_unit" aria-label="<?php esc_attr_e( 'Low level in', 'concession-inventory' ); ?>"><option value="single" class="cinv-units"><?php esc_html_e( 'singles', 'concession-inventory' ); ?></option><option value="case" <?php selected( $in_cases ); ?>><?php esc_html_e( 'cases', 'concession-inventory' ); ?></option></select>
 					<p class="description"><?php esc_html_e( 'Leave empty and it is never on the reorder list.', 'concession-inventory' ); ?></p>
 				</td>
 			</tr>
@@ -358,7 +358,7 @@ function cinv_item_form( $id ) {
 			<tr>
 				<th scope="row"><label for="cinv-hand"><?php esc_html_e( 'On hand now', 'concession-inventory' ); ?></label></th>
 				<td>
-					<input id="cinv-hand" name="on_hand" type="number" min="0" step="any" class="small-text"> <?php esc_html_e( 'singles', 'concession-inventory' ); ?>
+					<input id="cinv-hand" name="on_hand" type="number" min="0" step="any" class="small-text"> <span class="cinv-units"><?php esc_html_e( 'singles', 'concession-inventory' ); ?></span>
 					<p class="description"><?php esc_html_e( 'Optional. You can also count it later on the phone.', 'concession-inventory' ); ?></p>
 				</td>
 			</tr>
@@ -385,7 +385,7 @@ function cinv_item_form( $id ) {
 					<?php if ( $list ) : ?>
 						<p><button type="button" class="button" id="cinv-tie-more"><?php esc_html_e( 'Another product', 'concession-inventory' ); ?></button></p>
 					<?php endif; ?>
-					<p class="description"><?php esc_html_e( 'Optional. The number is how many of this item one sale uses. To untie a product, change it back to "Choose a product".', 'concession-inventory' ); ?></p>
+					<p class="description"><?php esc_html_e( 'Optional. The number is how much of this item one sale uses: 0.1 bag means ten sales use up one bag. To untie a product, change it back to "Choose a product".', 'concession-inventory' ); ?></p>
 				</td>
 			</tr>
 			<?php endif; ?>
@@ -401,12 +401,28 @@ function cinv_item_form( $id ) {
 	<script>
 	(function () {
 		var box = document.getElementById('cinv-ties'), more = document.getElementById('cinv-tie-more');
-		if (!box || !more) return;
+		// Name what is being counted: "uses 0.1 bag per sale", "Low when it reaches 2 bags".
+		var unit = document.getElementById('cinv-unit');
+		function plural(w) { return /[^s]s$/i.test(w) ? w : w + (/(s|x|ch|sh)$/i.test(w) ? 'es' : 's'); } // As in app.js.
+		function name() {
+			var u = unit.value.trim();
+			if (/^each$/i.test(u)) u = '';
+			Array.prototype.forEach.call(document.querySelectorAll('.cinv-units'), function (e) { e.textContent = u ? plural(u) : 'singles'; });
+			Array.prototype.forEach.call(document.querySelectorAll('.cinv-tie'), function (r) {
+				r.querySelector('.cinv-per-unit').textContent = u && Number(r.querySelector('input').value) > 1 ? plural(u) : u;
+			});
+		}
+		unit.addEventListener('input', name);
+		name();
+		if (!box) return;
+		box.addEventListener('input', name);
+		if (!more) return;
 		more.addEventListener('click', function () {
 			var row = box.lastElementChild.cloneNode(true);
 			row.querySelector('select').value = '';
 			row.querySelector('input').value = 1;
 			box.appendChild(row);
+			name();
 			row.querySelector('select').focus();
 		});
 		// "3 for $1" products fill in 3.
@@ -414,6 +430,7 @@ function cinv_item_form( $id ) {
 			if (e.target.tagName !== 'SELECT') return;
 			var o = e.target.options[e.target.selectedIndex];
 			e.target.parentNode.querySelector('input').value = o.getAttribute('data-per') || 1;
+			name();
 		});
 	}());
 	</script>

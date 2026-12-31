@@ -78,6 +78,7 @@ dev-tests/                 Not in the zip
   earlier entry.
 - `items.unit` ("Counted by") empty = single pieces. 0.3.1 wrote "each" into
   the empty ones and Bob had it undone in 0.3.2; leave them empty.
+  The item form names it live: "uses 0.1 bag per sale" (0.5.1, Bob's OK).
 - Items are switched off (`active`), never deleted.
 
 ## Square sync
