@@ -70,11 +70,10 @@ function cinv_output_page() {
 	header( 'Content-Type: text/html; charset=utf-8' );
 	$ver  = '?ver=' . rawurlencode( CINV_VERSION );
 	$boot = array(
-		'api'      => rest_url( 'cinv/v1' ),
-		'nonce'    => wp_create_nonce( 'wp_rest' ),
-		// Links into wp-admin, only for those who can open them.
-		'items'    => current_user_can( CINV_CAP ) ? admin_url( 'admin.php?page=cinv-items' ) : '',
-		'settings' => current_user_can( CINV_CAP ) ? admin_url( 'admin.php?page=cinv-settings' ) : '',
+		'api'   => rest_url( 'cinv/v1' ),
+		'nonce' => wp_create_nonce( 'wp_rest' ),
+		// Link into wp-admin, only for those who can open it.
+		'items' => current_user_can( CINV_CAP ) ? admin_url( 'admin.php?page=cinv-items' ) : '',
 	);
 	?>
 <!doctype html>

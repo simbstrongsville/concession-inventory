@@ -1,5 +1,5 @@
 /* Concession Inventory page: Stock, Count, Received, Reorder, History.
- * Plain ES5-style JS, no build step. Reads window.CINV = { api, nonce, settings, items }.
+ * Plain ES5-style JS, no build step. Reads window.CINV = { api, nonce, items }.
  * Items are added and edited in wp-admin (admin-items.php), not here.
  * Numbers typed on Count and Received are kept in localStorage until saved, so
  * a locked phone or a reload doesn't lose them. */
@@ -192,9 +192,9 @@
 
 	function render() {
 		var low = S.items.filter(function (i) { return i.low; }).length, h = '';
-		h += '<header class="top"><div class="wrap">' + (window.CMBNav ? window.CMBNav.button() : '') + '<h1>Concession inventory</h1>' + (C.settings ? '<a href="' + esc(C.settings) + '">Settings</a>' : '') + '</div></header><main class="wrap">';
+		h += '<header class="top"><div class="wrap">' + (window.CMBNav ? window.CMBNav.button() : '') + '<h1>Concession inventory</h1></div></header><main class="wrap">';
 		if (S.square.connected && S.square.error) h += '<p class="warn">Square sales could not be read, so expected amounts may be too high. ' + esc(S.square.error) + '</p>';
-		else if (!S.square.connected && tab === 'stock') h += '<p class="warn">Square is not connected, so sales do not lower the stock.' + (C.settings ? ' You can connect it in Settings.' : '') + '</p>';
+		else if (!S.square.connected && tab === 'stock') h += '<p class="warn">Square is not connected, so sales do not lower the stock.' + (C.items ? ' You can connect it in WordPress under Inventory > Settings.' : '') + '</p>';
 		h += { stock: stock, count: function () { return entry('count'); }, receive: function () { return entry('receive'); }, reorder: reorder, history: history }[tab]();
 		h += '</main><nav class="tabs" aria-label="Pages"><div class="wrap">' + TABS.map(function (t) {
 			return '<button data-act="tab" data-tab="' + t[0] + '"' + (t[0] === tab ? ' aria-current="page"' : '') + '><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS[t[0]] + '</svg>' + (t[0] === 'reorder' && low ? '<b>' + low + '<span class="sr"> low</span></b>' : '') + '</span><span>' + t[1] + '</span></button>';

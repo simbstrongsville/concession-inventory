@@ -95,7 +95,8 @@ dev-tests/                 Not in the zip
 - `cinv_use`: the phone page and all of REST. Administrators, and the menu
   board plugin's **Concessions Lead** role, which carries the cap itself.
 - `cinv_manage`: Items and Settings in wp-admin (the Square token is there).
-  Administrators only; the phone page hides its links there for everyone else.
+  Administrators only; the phone page hides its links to Items for everyone else, and has no
+  Settings link for anyone (0.4.1, Bob's request).
 - The menu board's ☰ menu: we add "Inventory" through `cmb_nav_links` (priority
   20, so it is last) and show its button left of the title. Without the menu
   board plugin (0.12.0+) the page works the same, just with no menu.

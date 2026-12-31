@@ -11,7 +11,6 @@ button { cursor: pointer; }
 .top .wrap { display: flex; align-items: center; gap: 6px; min-height: 52px; padding: 0 8px 0 16px; }
 .top .cmb-nav-btn { margin-left: -10px; }
 .top h1 { flex: 1; margin: 0; font-size: 19px; }
-.top a { color: #fff; padding: 12px; font-size: 15px; }
 
 main { padding: 0 0 190px; }
 .tools { padding: 12px 12px 0; display: flex; flex-wrap: wrap; gap: 8px; }

@@ -1,7 +1,7 @@
 === Concession Inventory ===
 Requires at least: 6.3
 Requires PHP: 7.4
-Stable tag: 0.4.0
+Stable tag: 0.4.1
 License: GPL-2.0-or-later
 
 Simple inventory for the concession stand: count on a phone after each game, enter deliveries, and see what to reorder.
@@ -87,3 +87,7 @@ The page has the same ☰ menu at the top left as the menu board, sales tally an
 The concessions head and assistant can now use this page: give their logins the new "Concessions Lead" role under Users. They can see stock, count, enter deliveries and see the reorder list and history. Items and settings stay with Administrators.
 
 The menu and the role need Concession Menu Board 0.12.0 or newer.
+
+== Concession Inventory (0.4.1) ==
+
+The Settings link is gone from the top of the phone page. Settings are in WordPress under Inventory > Settings.
