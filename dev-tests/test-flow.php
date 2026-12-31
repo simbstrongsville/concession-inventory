@@ -24,7 +24,7 @@ function line( $batch, $id ) { foreach ( cinv_batch( $batch )['lines'] as $l ) {
 function cnt( $e, $kind = 'count', $key = '' ) { $x = array(); foreach ( $e as $id => $q ) { $x[] = array( 'item_id' => $id, 'qty' => $q ); } return cinv_save_batch( $kind, $x, '', $key )['id']; }
 
 foreach ( array( 'items', 'links', 'batches', 'moves', 'sales' ) as $t ) { $wpdb->query( 'DELETE FROM ' . cinv_table( $t ) ); }
-foreach ( array( 'cinv_sync', 'cinv_dev_orders', 'cinv_dev_fail', 'cinv_dev_mails' ) as $o ) { delete_option( $o ); }
+foreach ( array( 'cinv_section_order', 'cinv_sync', 'cinv_dev_orders', 'cinv_dev_fail', 'cinv_dev_mails' ) as $o ) { delete_option( $o ); }
 delete_transient( 'cinv_products' ); delete_transient( 'cinv_locations' );
 update_option( 'cinv_settings', array( 'access_token' => 'test-token', 'location_ids' => array( 'LOC1' ) ) );
 
@@ -103,6 +103,10 @@ ok( 'format cases', cinv_fmt( 110, '', 48 ), '110 (2 cases + 14)' );
 ok( 'format one case', cinv_fmt( 48, '', 48 ), '48 (1 case)' );
 ok( 'format unit', cinv_fmt( 3, 'box', 0 ), '3 boxes' );
 ok( 'format each', cinv_fmt( 3, 'each', 0 ), '3' );
+ok( 'sections A to Z at first', array_values( array_unique( array_column( cinv_items(), 'category' ) ) ), array( '', 'Food' ) );
+cinv_save_item( 0, array( 'name' => 'Cola', 'category' => 'Drinks' ) );
+cinv_save_section_order( array( 'Food', '' ) );
+ok( 'moved sections first, new ones last', array_values( array_unique( array_column( cinv_items(), 'category' ) ) ), array( 'Food', '', 'Drinks' ) );
 $p = cinv_square_products( true );
 ok( 'products', count( $p ), 8 );
 ok( 'product category', $p[0], array( 'id' => 'AIR', 'name' => 'Airheads (3 for $1)', 'category' => 'Candy' ) );

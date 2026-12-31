@@ -9,7 +9,7 @@ let fails = 0;
 const ok = (l, c, x) => { if (!c) fails++; console.log((c ? 'PASS ' : 'FAIL ') + l + (c ? '' : ' ' + JSON.stringify(x))); };
 
 (async () => {
-	wp('global $wpdb; foreach (array("items","links","batches","moves","sales") as $t) $wpdb->query("DELETE FROM ".cinv_table($t)); foreach (array("cinv_sync","cinv_dev_orders","cinv_dev_fail","cinv_dev_mails") as $o) delete_option($o); update_option("cinv_settings", array("access_token"=>"test-token","location_ids"=>array("LOC1"))); if (!username_exists("staff")) wp_create_user("staff","staff","staff@example.com");');
+	wp('global $wpdb; foreach (array("items","links","batches","moves","sales") as $t) $wpdb->query("DELETE FROM ".cinv_table($t)); foreach (array("cinv_section_order","cinv_sync","cinv_dev_orders","cinv_dev_fail","cinv_dev_mails") as $o) delete_option($o); update_option("cinv_settings", array("access_token"=>"test-token","location_ids"=>array("LOC1"))); if (!username_exists("staff")) wp_create_user("staff","staff","staff@example.com");');
 	const sell = (id, lines) => wp(`$l=array(); foreach (json_decode("${JSON.stringify(lines).replace(/"/g, '\\"')}",true) as $v=>$q) $l[]=array("uid"=>$v,"catalog_object_id"=>$v,"name"=>ucfirst(strtolower($v)),"quantity"=>(string)$q); update_option("cinv_dev_orders", array_merge((array)get_option("cinv_dev_orders",array()), array(array("id"=>"${id}","location_id"=>"LOC1","closed_at"=>gmdate("c"),"line_items"=>$l)))); $s=get_option("cinv_sync"); if ($s) { $s["at"]=0; update_option("cinv_sync",$s); }`);
 	sell('old', { POP: 12 });
 	const b = await chromium.launch();
@@ -86,6 +86,20 @@ const ok = (l, c, x) => { if (!c) fails++; console.log((c ? 'PASS ' : 'FAIL ') +
 	const amt = (await row('Water').locator('.amt').innerText()).split('\n');
 	ok('total is large, cases are small', amt[0] === '64' && amt[1] === '2 cases + 16', amt);
 	await shot('stock', { fullPage: true });
+
+	const heads = () => p.locator('main h2').allInnerTexts();
+	await p.click('text=Move sections');
+	await p.click('[aria-label="Move Drinks up"]');
+	await p.click('[aria-label="Move Food down"]');
+	await shot('move-sections');
+	await p.click('.btns >> text=Save'); await p.waitForSelector('.sheet', { state: 'detached' });
+	const want = 'Drinks,Candy,Supplies,Food';
+	ok('sections moved on Stock', (await heads()).slice(0, 4).join() === want, await heads());
+	await p.evaluate(() => { document.getElementById('toast').className = ''; }); await p.waitForTimeout(300);
+	await shot('stock-moved');
+	for (const t of ['count', 'receive']) { await tab(t); ok('and on ' + t, (await heads()).join() === want, await heads()); }
+	await p.reload(); await p.waitForSelector('.tabs');
+	ok('and after a reload', (await heads()).join() === want, await heads());
 
 	await tab('count');
 	await box('Hot dogs', 's').fill('39');

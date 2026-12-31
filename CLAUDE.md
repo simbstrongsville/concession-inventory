@@ -91,9 +91,13 @@ dev-tests/                 Not in the zip
 - Totals come first everywhere (0.1.1 and 0.1.2, Bob's request): in lists the
   total is large with "2 cases + 20" small and grey under it (`amount()`), in
   sentences and the email it is "116 (2 cases + 20)" (`fmt()`, `cinv_fmt()`).
-- Bottom menu (0.1.3, Bob's request, he missed the white one): dark green bar
+- Bottom menu (0.1.3, Bob's request; the white one was easy to miss): dark green bar
   like an app, an icon over each label, the open page's icon on a green pill,
   the low count as a red badge. Keep it standing out.
+- Section order (0.2.0, Bob's request: some sections get counted far more
+  often): one order for every page, set with "Move sections" on Stock. Option
+  `cinv_section_order` holds section names; `cinv_sort()` applies it and the
+  page keeps the order the server sends. New sections go last.
 - Typed numbers live in localStorage until saved. Each save sends a key, so a
   retry on bad wifi can't save twice.
 

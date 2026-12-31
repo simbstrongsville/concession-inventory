@@ -22,6 +22,7 @@
 	var hist = null;
 	var products = null;   // Square products, loaded when first needed.
 	var form = null;       // Item being edited.
+	var order = [];        // Section names while they are being moved.
 	var busy = false;
 	var opener = null;
 
@@ -133,6 +134,11 @@
 		});
 		return out + (items.length ? '</ul>' : '');
 	}
+	function sectionNames() {
+		var out = [];
+		S.items.forEach(function (i) { if (out.indexOf(i.category) < 0) out.push(i.category); });
+		return out;
+	}
 	function searchBox() { return '<input class="search" type="search" id="q" placeholder="Find an item" aria-label="Find an item" value="' + esc(query) + '">'; }
 
 	function stockRow(i) {
@@ -146,6 +152,7 @@
 		var h = '<div class="tools">' + (S.items.length ? searchBox() : '') + '<button class="btn ghost" data-act="new">Add item</button>' +
 			(S.square.connected ? '<button class="btn ghost" data-act="bulk">Add from Square</button>' : '') + '</div>';
 		if (!S.items.length) h += '<p class="empty">No items yet. ' + (S.square.connected ? 'Start with “Add from Square” for the food you sell, then add supplies like napkins and trays one at a time.' : 'Add the food and supplies you want to keep track of.') + '</p>';
+		if (sectionNames().length > 1) h += '<button class="link move" data-act="sections">Move sections</button>';
 		h += sections(S.items, stockRow);
 		if (S.items.length && S.untied.length) {
 			h += '<h2>Sold in Square but not lowering any item</h2><ul class="list">' + S.untied.map(function (u) {
@@ -344,6 +351,29 @@
 		run(function () { return api('POST', '/items/bulk', { items: list }); }, function (d) { S = d; closeSheet(); render(); toast('Added ' + list.length + ' ' + plural(list.length, 'item') + '. Tap one to set its case size and low level.'); });
 	}
 
+	/* One order for every page: Stock, Count, Received, Reorder, saved counts, email. */
+	function sectionSheet() {
+		order = sectionNames();
+		openSheet('<h3>Move sections</h3><p class="hint">Put the ones you count most at the top. Every page and the low-stock email use this order.</p><div id="order"></div>' +
+			'<div class="btns"><button class="btn ghost" data-act="close">Cancel</button><button class="btn" data-busy data-act="saveorder">Save</button></div>');
+		orderList();
+	}
+	function orderList() {
+		document.getElementById('order').innerHTML = order.map(function (c, n) {
+			var name = esc(c || 'Other');
+			return '<div class="tie"><span class="info"><b>' + name + '</b></span>' +
+				'<button class="arrow" data-act="up" data-id="' + n + '" aria-label="Move ' + name + ' up"' + (n === 0 ? ' disabled' : '') + '>↑</button>' +
+				'<button class="arrow" data-act="down" data-id="' + n + '" aria-label="Move ' + name + ' down"' + (n === order.length - 1 ? ' disabled' : '') + '>↓</button></div>';
+		}).join('');
+	}
+	function moveSection(n, by) {
+		order.splice(n + by, 0, order.splice(n, 1)[0]);
+		orderList();
+		// Keep the keyboard on the section that moved.
+		var row = document.getElementById('order').children[n + by];
+		(row.querySelector('[data-act=' + (by < 0 ? 'up' : 'down') + ']:not([disabled])') || row.querySelector('button:not([disabled])')).focus({ preventScroll: true });
+	}
+
 	function batchSheet(b, saved) {
 		var count = b.kind === 'count', h = '<h3>' + (saved ? 'Saved' : count ? 'Count' : 'Delivery') + '</h3><p class="hint">' + esc(when(b.at, true)) + (b.note ? ', ' + esc(b.note) : '') + '</p>';
 		if (saved && count) {
@@ -394,6 +424,10 @@
 			itemSheet({ name: u.name, category: 'Food', unit: '', case_size: 0, low_level: null, links: [{ variation_id: u.id, name: u.name, per_sale: perSale(u.name) }] });
 		},
 		bulk: bulkSheet,
+		sections: sectionSheet,
+		up: function (b, n) { moveSection(n, -1); },
+		down: function (b, n) { moveSection(n, 1); },
+		saveorder: function () { run(function () { return api('POST', '/sections', { order: order }); }, function (d) { S = d; closeSheet(); render(); toast('Order saved.'); }); },
 		addbulk: addBulk,
 		saveitem: saveItem,
 		untie: function (b) { form.links.splice(Number(b.getAttribute('data-n')), 1); ties(); },

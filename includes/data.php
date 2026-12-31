@@ -111,13 +111,32 @@ function cinv_items( $active = true ) {
 			'low'        => null !== $low && null !== $calc['expected'] && $calc['expected'] <= $low,
 		);
 	}
+	return cinv_sort( $out );
+}
+
+/** Rows with category + name, in Bob's section order. Sections without a place go last, A to Z. */
+function cinv_sort( array $rows ) {
+	$place = array_flip( array_values( (array) get_option( 'cinv_section_order', array() ) ) );
 	usort(
-		$out,
-		function ( $a, $b ) {
-			return strcasecmp( $a['category'], $b['category'] ) ?: strnatcasecmp( $a['name'], $b['name'] );
+		$rows,
+		function ( $a, $b ) use ( $place ) {
+			$pa = isset( $place[ $a['category'] ] ) ? $place[ $a['category'] ] : PHP_INT_MAX;
+			$pb = isset( $place[ $b['category'] ] ) ? $place[ $b['category'] ] : PHP_INT_MAX;
+			return $pa <=> $pb ?: strcasecmp( $a['category'], $b['category'] ) ?: strcmp( $a['category'], $b['category'] ) ?: strnatcasecmp( $a['name'], $b['name'] );
 		}
 	);
-	return $out;
+	return $rows;
+}
+
+/** Save the section order. Sections not in the list (all their items removed) keep a place after it. */
+function cinv_save_section_order( array $names ) {
+	$clean = array();
+	foreach ( array_slice( $names, 0, 200 ) as $n ) {
+		if ( is_string( $n ) ) {
+			$clean[] = mb_substr( sanitize_text_field( $n ), 0, 100 );
+		}
+	}
+	update_option( 'cinv_section_order', array_values( array_unique( array_merge( $clean, (array) get_option( 'cinv_section_order', array() ) ) ) ), false );
 }
 
 /** Products sold in the last 30 days that don't lower any item. */
@@ -302,13 +321,14 @@ function cinv_batch( $id ) {
 	if ( ! $b ) {
 		return null;
 	}
-	$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT m.*, i.name, i.category, i.unit, i.case_size FROM ' . cinv_table( 'moves' ) . ' m JOIN ' . cinv_table( 'items' ) . ' i ON i.id = m.item_id WHERE m.batch_id = %d ORDER BY i.category, i.name', $id ) );
+	$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT m.*, i.name, i.category, i.unit, i.case_size FROM ' . cinv_table( 'moves' ) . ' m JOIN ' . cinv_table( 'items' ) . ' i ON i.id = m.item_id WHERE m.batch_id = %d', $id ) );
 	// phpcs:enable
 	$lines = array();
 	foreach ( $rows as $r ) {
 		$lines[] = array(
 			'item_id'   => (int) $r->item_id,
 			'name'      => $r->name,
+			'category'  => $r->category,
 			'unit'      => $r->unit,
 			'case_size' => (int) $r->case_size,
 			'qty'       => cinv_num( $r->qty ),
@@ -317,5 +337,5 @@ function cinv_batch( $id ) {
 			'received'  => cinv_num( $r->received ),
 		);
 	}
-	return array( 'id' => (int) $b->id, 'kind' => $b->kind, 'at' => cinv_iso( $b->at ), 'note' => $b->note, 'lines' => $lines );
+	return array( 'id' => (int) $b->id, 'kind' => $b->kind, 'at' => cinv_iso( $b->at ), 'note' => $b->note, 'lines' => cinv_sort( $lines ) );
 }

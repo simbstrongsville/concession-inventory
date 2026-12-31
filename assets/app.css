@@ -44,6 +44,7 @@ h2 { margin: 18px 16px 6px; font-size: 15px; color: var(--muted); }
 .btn.danger { background: #fff; color: var(--bad); border-color: #e9bcbe; }
 .btn:disabled { opacity: .45; cursor: default; }
 .link { background: none; border: 0; color: var(--brand); text-decoration: underline; padding: 12px 16px; }
+.move { display: block; margin: 8px 0 -50px auto; position: relative; z-index: 1; font-size: 15px; }
 .empty { text-align: center; color: var(--muted); padding: 3em 1.5em; }
 
 .save { position: fixed; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 68px); z-index: 4; background: rgba(243,245,244,.97); border-top: 1px solid var(--line); }
@@ -71,6 +72,8 @@ h2 { margin: 18px 16px 6px; font-size: 15px; color: var(--muted); }
 .tie .info { overflow-wrap: anywhere; }
 .sheet .tie input:not([type=checkbox]) { width: 70px; margin: 0; text-align: center; }
 .tie button { min-width: 44px; min-height: 44px; border: 0; background: none; color: var(--bad); font-size: 20px; }
+.tie .arrow { border: 1px solid #b9c5bd; border-radius: 10px; background: #fff; color: var(--brand); }
+.tie .arrow:disabled { opacity: .3; cursor: default; }
 .pick { display: flex; align-items: center; gap: 12px; min-height: 48px; border-bottom: 1px solid var(--line); }
 .pick input { width: 22px; height: 22px; accent-color: var(--brand); flex: none; }
 .btns { position: sticky; bottom: calc(-16px - env(safe-area-inset-bottom)); display: flex; gap: 8px; margin: 18px -16px -16px; padding: 12px 16px calc(env(safe-area-inset-bottom) + 12px); background: #fff; border-top: 1px solid var(--line); }

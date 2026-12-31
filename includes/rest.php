@@ -17,6 +17,7 @@ add_action(
 			array( 'POST', '/items/(?P<id>\d+)', 'cinv_rest_save_item' ),
 			array( 'POST', '/items/(?P<id>\d+)/active', 'cinv_rest_item_active' ),
 			array( 'POST', '/(?P<kind>count|receive)', 'cinv_rest_save_batch' ),
+			array( 'POST', '/sections', 'cinv_rest_sections' ),
 			array( 'GET', '/history', 'cinv_rest_history' ),
 			array( 'GET', '/history/(?P<id>\d+)', 'cinv_rest_batch' ),
 			array( 'DELETE', '/history/(?P<id>\d+)', 'cinv_rest_delete_batch' ),
@@ -87,6 +88,12 @@ function cinv_rest_bulk_items( WP_REST_Request $req ) {
 			return $id;
 		}
 	}
+	return cinv_rest_ok( cinv_state() );
+}
+
+function cinv_rest_sections( WP_REST_Request $req ) {
+	$in = (array) $req->get_json_params();
+	cinv_save_section_order( isset( $in['order'] ) && is_array( $in['order'] ) ? $in['order'] : array() );
 	return cinv_rest_ok( cinv_state() );
 }
 

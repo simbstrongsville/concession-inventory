@@ -1,7 +1,7 @@
 === Concession Inventory ===
 Requires at least: 6.3
 Requires PHP: 7.4
-Stable tag: 0.1.3
+Stable tag: 0.2.0
 License: GPL-2.0-or-later
 
 Simple inventory for the concession stand: count on a phone after each game, enter deliveries, and see what to reorder.
@@ -30,6 +30,10 @@ Open Received, type what came in, and tap Add to stock. Enter deliveries before 
 
 In an item, "Goes down when these sell in Square" lists the products that use it up and how many each sale uses. Food trays can go down with nachos, and Airheads sold 3 for $1 use 3 per sale. Things like oil, kernels and cheese can be left untied and just counted.
 
+== Moving sections ==
+
+On the Stock tab, tap Move sections and use the arrows. Every page follows the same order.
+
 == Mistakes ==
 
 Open History, tap the count or delivery, and tap Undo. Removed items can be brought back from the bottom of the Stock tab.
@@ -51,3 +55,7 @@ The total also comes first on Count, Received, Reorder, History and in the low-s
 == Concession Inventory (0.1.3) ==
 
 The menu at the bottom of the page now has icons and a dark green background, so it is easier to spot.
+
+== Concession Inventory (0.2.0) ==
+
+Move sections: put drinks, candy or anything else you count often at the top. Stock, Count, Received, Reorder, saved counts and the low-stock email all follow that order.
