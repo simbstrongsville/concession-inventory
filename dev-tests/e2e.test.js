@@ -73,7 +73,7 @@ const ok = (l, c, x) => { if (!c) fails++; console.log((c ? 'PASS ' : 'FAIL ') +
 	await p.fill('#note', 'Warehouse run');
 	await shot('received');
 	await p.click('#savebtn'); await p.waitForSelector('.sheet');
-	ok('delivery saved', (await text('.sheet')).includes('+ 6 cases'), await text('.sheet'));
+	ok('delivery saved', /\+ 144\n6 cases/.test(await text('.sheet')), await text('.sheet'));
 	await p.click('.btns >> text=Done');
 	await p.waitForTimeout(1500);
 
@@ -111,7 +111,7 @@ const ok = (l, c, x) => { if (!c) fails++; console.log((c ? 'PASS ' : 'FAIL ') +
 	await ctx.setOffline(false);
 	await p.click('#savebtn'); await p.waitForSelector('.sheet');
 	const res = await text('.sheet');
-	ok('count saved and emailed', res.includes('emailed to admin@example.com') && res.includes('9 short'), res);
+	ok('count saved and emailed', res.includes('emailed to admin@example.com') && res.includes('9 short') && res.includes('Counted 59 (2 cases + 11), expected 64 (2 cases + 16)'), res);
 	await p.waitForTimeout(300); await shot('count-saved');
 	await p.click('.btns >> text=Done');
 	ok('one email', wp('echo count(get_option("cinv_dev_mails"));') === '1');

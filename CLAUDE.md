@@ -88,8 +88,9 @@ dev-tests/                 Not in the zip
 
 ## The page
 
-- Stock list (0.1.1, Bob's request): the total is large, "2 cases + 20" is the
-  small grey line under it.
+- Totals come first everywhere (0.1.1 and 0.1.2, Bob's request): in lists the
+  total is large with "2 cases + 20" small and grey under it (`amount()`), in
+  sentences and the email it is "116 (2 cases + 20)" (`fmt()`, `cinv_fmt()`).
 - Typed numbers live in localStorage until saved. Each save sends a key, so a
   retry on bad wifi can't save twice.
 

@@ -29,14 +29,21 @@
 		return word + (/(s|x|ch|sh)$/i.test(word) ? 'es' : 's');
 	}
 	function unitOf(i) { return /^each$/i.test(i.unit) ? '' : i.unit; }
-	// Same rules as cinv_fmt() in mail.php.
-	function fmt(q, i) {
+	// 116, or "3 bags".
+	function total(q, i) { q = round(q); return (q + ' ' + plural(q, unitOf(i))).trim(); }
+	// "2 cases + 20", or '' when it isn't a full case.
+	function cases(q, i) {
 		q = round(q);
-		if (i.case_size > 1 && q >= i.case_size) {
-			var c = Math.floor(q / i.case_size), r = round(q - c * i.case_size);
-			return c + ' ' + plural(c, 'case') + (r > 0 ? ' + ' + r : '');
-		}
-		return (q + ' ' + plural(q, unitOf(i))).trim();
+		if (!(i.case_size > 1) || q < i.case_size) return '';
+		var c = Math.floor(q / i.case_size), r = round(q - c * i.case_size);
+		return c + ' ' + plural(c, 'case') + (r > 0 ? ' + ' + r : '');
+	}
+	// "116 (2 cases + 20)". Same rules as cinv_fmt() in mail.php.
+	function fmt(q, i) { var c = cases(q, i); return total(q, i) + (c ? ' (' + c + ')' : ''); }
+	// Right-hand column: total large, cases small and grey below.
+	function amount(q, i, before, after) {
+		var c = cases(q, i);
+		return (before || '') + esc(total(q, i)) + (after || '') + (c ? '<br><span class="meta">' + esc(c) + '</span>' : '');
 	}
 	function when(iso, time) {
 		if (!iso) return '';
@@ -49,8 +56,8 @@
 		if (expected == null) return '<span class="meta">First count</span>';
 		var g = round(counted - expected);
 		if (g === 0) return '<span class="even">Matches</span>';
-		if (g > 0) return '<span class="over">' + esc(fmt(g, i)) + ' over</span>';
-		return tied ? '<span class="short">' + esc(fmt(-g, i)) + ' short</span>' : '<span>' + esc(fmt(-g, i)) + ' used</span>';
+		if (g > 0) return '<span class="over">' + esc(total(g, i)) + ' over</span>';
+		return tied ? '<span class="short">' + esc(total(-g, i)) + ' short</span>' : '<span>' + esc(total(-g, i)) + ' used</span>';
 	}
 	function toast(msg) {
 		var t = document.getElementById('toast');
@@ -125,8 +132,7 @@
 		if (i.sold) meta += ', about ' + round(i.sold) + ' sold since' + (i.counted_at ? '' : ' the first delivery');
 		if (i.expected != null && i.expected < 0) meta += '. Below zero: was a delivery missed?';
 		return '<button class="row" data-act="edit" data-id="' + i.id + '"><span class="info"><span class="name">' + esc(i.name) + '</span>' + (i.low ? '<span class="tag">Low</span>' : '') +
-			'<br><span class="meta">' + esc(meta) + '</span></span><span class="amt">' + (i.expected == null ? '–' : esc(fmt(i.expected, { unit: i.unit, case_size: 0 }))) +
-			(i.case_size > 1 && i.expected >= i.case_size ? '<br><span class="meta">' + esc(fmt(i.expected, i)) + '</span>' : '') + '</span></button>';
+			'<br><span class="meta">' + esc(meta) + '</span></span><span class="amt">' + (i.expected == null ? '–' : amount(i.expected, i)) + '</span></button>';
 	}
 	function stock() {
 		var h = '<div class="tools">' + (S.items.length ? searchBox() : '') + '<button class="btn ghost" data-act="new">Add item</button>' +
@@ -151,7 +157,7 @@
 			else boxes = box('s', unitOf(i) ? plural(2, unitOf(i)) : 'How many');
 			return '<div class="row entry" id="e' + i.id + '"><span class="info"><span class="name">' + esc(i.name) + '</span><br><span class="meta">' +
 				(kind === 'count' ? (i.expected == null ? 'Not counted yet' : 'Expected ' + esc(fmt(i.expected, i))) : 'Have ' + (i.expected == null ? '–' : esc(fmt(i.expected, i)))) +
-				(i.case_size > 1 ? ' (' + i.case_size + ' in a case)' : '') + '</span><br><span class="gap"></span></span><span class="fields">' + boxes + '</span></div>';
+				(i.case_size > 1 ? ', ' + i.case_size + ' per case' : '') + '</span><br><span class="gap"></span></span><span class="fields">' + boxes + '</span></div>';
 		};
 	}
 	function entry(kind) {
@@ -166,7 +172,7 @@
 		var low = S.items.filter(function (i) { return i.low; });
 		var unset = S.items.filter(function (i) { return i.low_level == null; }).length;
 		var h = low.length ? '<div class="tools"><button class="btn ghost" data-act="copy">Copy list</button></div>' + sections(low, function (i) {
-			return '<button class="row" data-act="edit" data-id="' + i.id + '"><span class="info"><span class="name">' + esc(i.name) + '</span><br><span class="meta">Low level is ' + esc(fmt(i.low_level, i)) + '</span></span><span class="amt">' + esc(fmt(i.expected, i)) + ' left</span></button>';
+			return '<button class="row" data-act="edit" data-id="' + i.id + '"><span class="info"><span class="name">' + esc(i.name) + '</span><br><span class="meta">Low level is ' + esc(fmt(i.low_level, i)) + '</span></span><span class="amt">' + amount(i.expected, i, '', ' left') + '</span></button>';
 		}) : '<p class="empty">Nothing is low right now.</p>';
 		if (unset) h += '<p class="lead">' + unset + ' ' + plural(unset, 'item') + ' ' + (unset === 1 ? 'has' : 'have') + ' no low level, so ' + (unset === 1 ? 'it' : 'they') + ' will never show here. Tap an item on the Stock tab to set one.</p>';
 		return h;
@@ -345,7 +351,7 @@
 				if (l.sold) m += ', ' + l.sold + ' sold';
 				if (l.received) m += ', ' + l.received + ' received';
 			}
-			return '<div class="line"><span class="info"><b>' + esc(l.name) + '</b>' + (m ? '<br><span class="meta">' + esc(m) + '</span>' : '') + '</span><span class="amt">' + (count ? gap(l.qty, l.expected, l.sold != null, l) : '+ ' + esc(fmt(l.qty, l))) + '</span></div>';
+			return '<div class="line"><span class="info"><b>' + esc(l.name) + '</b>' + (m ? '<br><span class="meta">' + esc(m) + '</span>' : '') + '</span><span class="amt">' + (count ? gap(l.qty, l.expected, l.sold != null, l) : amount(l.qty, l, '+ ')) + '</span></div>';
 		}).join('');
 		h += '<div class="btns">' + (saved ? '' : '<button class="btn danger" data-act="ask-undo" data-id="' + b.id + '">Undo this ' + (count ? 'count' : 'delivery') + '</button>') + '<button class="btn" data-act="close">Done</button></div>';
 		openSheet(h);

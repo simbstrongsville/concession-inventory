@@ -6,7 +6,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-/** 62 -> "2 cases + 14", 3 bags, 40. Same rules as fmt() in app.js. */
+/** 62 -> "62 (2 cases + 14)", 3 bags, 40. Same rules as fmt() in app.js. */
 function cinv_fmt( $qty, $unit, $case_size ) {
 	$num    = function ( $n ) {
 		return rtrim( rtrim( number_format( $n, 2, '.', '' ), '0' ), '.' );
@@ -17,13 +17,14 @@ function cinv_fmt( $qty, $unit, $case_size ) {
 		}
 		return $word . ( preg_match( '/(s|x|ch|sh)$/i', $word ) ? 'es' : 's' );
 	};
-	$qty = round( (float) $qty, 2 );
+	$qty   = round( (float) $qty, 2 );
+	$total = trim( $num( $qty ) . ' ' . $plural( $qty, 'each' === strtolower( $unit ) ? '' : $unit ) );
 	if ( $case_size > 1 && $qty >= $case_size ) {
 		$cases = floor( $qty / $case_size );
 		$rest  = round( $qty - $cases * $case_size, 2 );
-		return $num( $cases ) . ' ' . $plural( $cases, 'case' ) . ( $rest > 0 ? ' + ' . $num( $rest ) : '' );
+		return $total . ' (' . $num( $cases ) . ' ' . $plural( $cases, 'case' ) . ( $rest > 0 ? ' + ' . $num( $rest ) : '' ) . ')';
 	}
-	return trim( $num( $qty ) . ' ' . $plural( $qty, 'each' === strtolower( $unit ) ? '' : $unit ) );
+	return $total;
 }
 
 function cinv_email_to() {
