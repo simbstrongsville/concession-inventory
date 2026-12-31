@@ -83,6 +83,8 @@ const ok = (l, c, x) => { if (!c) fails++; console.log((c ? 'PASS ' : 'FAIL ') +
 	await p.goto(base + '/concession-inventory/#stock'); await p.reload(); await p.waitForSelector('.tabs');
 	ok('sales lowered hot dogs', (await row('Hot dogs').innerText()).includes('1 case'), await row('Hot dogs').innerText());
 	ok('and are low at the level', (await row('Hot dogs').innerText()).includes('Low'));
+	const amt = (await row('Water').locator('.amt').innerText()).split('\n');
+	ok('total is large, cases are small', amt[0] === '64' && amt[1] === '2 cases + 16', amt);
 	await shot('stock', { fullPage: true });
 
 	await tab('count');

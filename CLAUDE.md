@@ -88,6 +88,8 @@ dev-tests/                 Not in the zip
 
 ## The page
 
+- Stock list (0.1.1, Bob's request): the total is large, "2 cases + 20" is the
+  small grey line under it.
 - Typed numbers live in localStorage until saved. Each save sends a key, so a
   retry on bad wifi can't save twice.
 

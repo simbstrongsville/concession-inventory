@@ -125,8 +125,8 @@
 		if (i.sold) meta += ', about ' + round(i.sold) + ' sold since' + (i.counted_at ? '' : ' the first delivery');
 		if (i.expected != null && i.expected < 0) meta += '. Below zero: was a delivery missed?';
 		return '<button class="row" data-act="edit" data-id="' + i.id + '"><span class="info"><span class="name">' + esc(i.name) + '</span>' + (i.low ? '<span class="tag">Low</span>' : '') +
-			'<br><span class="meta">' + esc(meta) + '</span></span><span class="amt">' + (i.expected == null ? '–' : esc(fmt(i.expected, i))) +
-			(i.case_size > 1 && i.expected >= i.case_size ? '<br><span class="meta">' + i.expected + ' total</span>' : '') + '</span></button>';
+			'<br><span class="meta">' + esc(meta) + '</span></span><span class="amt">' + (i.expected == null ? '–' : esc(fmt(i.expected, { unit: i.unit, case_size: 0 }))) +
+			(i.case_size > 1 && i.expected >= i.case_size ? '<br><span class="meta">' + esc(fmt(i.expected, i)) + '</span>' : '') + '</span></button>';
 	}
 	function stock() {
 		var h = '<div class="tools">' + (S.items.length ? searchBox() : '') + '<button class="btn ghost" data-act="new">Add item</button>' +

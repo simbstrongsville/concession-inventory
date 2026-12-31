@@ -1,7 +1,7 @@
 === Concession Inventory ===
 Requires at least: 6.3
 Requires PHP: 7.4
-Stable tag: 0.1.0
+Stable tag: 0.1.1
 License: GPL-2.0-or-later
 
 Simple inventory for the concession stand: count on a phone after each game, enter deliveries, and see what to reorder.
@@ -39,3 +39,7 @@ Square is only read. Nothing is ever changed there.
 == Concession Inventory (0.1.0) ==
 
 First version: items, after-game count, deliveries, Square sales, reorder list and low-stock email.
+
+== Concession Inventory (0.1.1) ==
+
+The Stock list shows the total in large type, with the cases in small grey type below it.
