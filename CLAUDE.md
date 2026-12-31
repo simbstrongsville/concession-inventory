@@ -50,9 +50,11 @@ includes/data.php          Items, counts, deliveries, cinv_calc() (the expected 
 includes/mail.php          Low-stock email, cinv_fmt()
 includes/rest.php          /wp-json/cinv/v1/* (all need cinv_manage)
 includes/page.php          /concession-inventory/ page (?cinv=1 without pretty links)
+includes/admin-items.php   wp-admin Items: add, edit, add from Square, remove, bring back, drag to order
 includes/admin-settings.php  wp-admin menu and Settings
 includes/updater.php       GitHub release updates (same as the menu board's)
-assets/app.js, app.css     The whole page: Stock, Count, Received, Reorder, History
+assets/admin-items.*       Drag and drop on the Items screen
+assets/app.js, app.css     The whole phone page: Stock, Count, Received, Reorder, History
 dev-tests/                 Not in the zip
 ```
 
@@ -94,12 +96,17 @@ dev-tests/                 Not in the zip
 - Bottom menu (0.1.3, Bob's request; the white one was easy to miss): dark green bar
   like an app, an icon over each label, the open page's icon on a green pill,
   the low count as a red badge. Keep it standing out.
-- Section order (0.2.0, Bob's request: some sections get counted far more
-  often): one order for every page, set with "Move sections" on Stock. Option
-  `cinv_section_order` holds section names; `cinv_sort()` applies it and the
-  page keeps the order the server sends. New sections go last.
+- Order (0.3.0, Bob's request; replaces 0.2.0's "Move sections" on the phone):
+  drag handles on wp-admin > Inventory > Items, for sections and for items
+  inside a section, saved on every drop. One order for every page and the
+  email, applied by `cinv_sort()`. Option `cinv_section_order` holds section
+  names (new ones last); `items.sort` is the place in a section, 0 = nobody
+  has dragged it yet, so A to Z.
 - The list of Square sales not tied to any item was removed in 0.2.1 at Bob's
   request. Don't bring it back.
+- Items are only added, edited and removed in wp-admin > Inventory > Items
+  (0.3.0, Bob's request). The phone page has no item editing and there are no
+  REST routes for it.
 - Typed numbers live in localStorage until saved. Each save sends a key, so a
   retry on bad wifi can't save twice.
 

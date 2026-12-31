@@ -8,6 +8,7 @@ add_action(
 	function () {
 		add_menu_page( __( 'Inventory', 'concession-inventory' ), __( 'Inventory', 'concession-inventory' ), CINV_CAP, 'cinv', '__return_null', 'dashicons-clipboard', 27 );
 		add_submenu_page( 'cinv', __( 'Inventory', 'concession-inventory' ), __( 'Open inventory', 'concession-inventory' ), CINV_CAP, 'cinv', '__return_null' );
+		add_submenu_page( 'cinv', __( 'Inventory items', 'concession-inventory' ), __( 'Items', 'concession-inventory' ), CINV_CAP, 'cinv-items', 'cinv_items_page' );
 		add_submenu_page( 'cinv', __( 'Inventory settings', 'concession-inventory' ), __( 'Settings', 'concession-inventory' ), CINV_CAP, 'cinv-settings', 'cinv_settings_page' );
 	}
 );

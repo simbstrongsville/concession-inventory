@@ -56,6 +56,7 @@ function cinv_output_page() {
 	$boot = array(
 		'api'      => rest_url( 'cinv/v1' ),
 		'nonce'    => wp_create_nonce( 'wp_rest' ),
+		'items'    => admin_url( 'admin.php?page=cinv-items' ),
 		'settings' => admin_url( 'admin.php?page=cinv-settings' ),
 	);
 	?>

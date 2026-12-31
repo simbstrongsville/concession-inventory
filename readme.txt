@@ -1,7 +1,7 @@
 === Concession Inventory ===
 Requires at least: 6.3
 Requires PHP: 7.4
-Stable tag: 0.2.1
+Stable tag: 0.3.0
 License: GPL-2.0-or-later
 
 Simple inventory for the concession stand: count on a phone after each game, enter deliveries, and see what to reorder.
@@ -10,9 +10,9 @@ Simple inventory for the concession stand: count on a phone after each game, ent
 
 1. In WordPress, open Inventory > Settings. If the site also runs the Concession Menu Board plugin, Square is already connected. Otherwise paste a Square access token (it needs ITEMS_READ, MERCHANT_PROFILE_READ and ORDERS_READ).
 2. Check "Count sales from" and "Send to" for the low-stock email, then save.
-3. Open Inventory. "Add from Square" adds drinks, candy and other things you sell just as you buy them. "Add item" adds supplies and ingredients.
-4. Tap each item to set how many come in a case and when it is low.
-5. Do a first count. From then on, sales lower the expected amounts.
+3. Open Inventory > Items. "Add from Square" adds drinks, candy and other things you sell just as you buy them. "Add item" adds supplies and ingredients.
+4. Edit each item to set how many come in a case and when it is low.
+5. Open Inventory on your phone and do a first count. From then on, sales lower the expected amounts.
 
 The page is at your-site/concession-inventory/. Only Administrators can open it.
 
@@ -30,13 +30,13 @@ Open Received, type what came in, and tap Add to stock. Enter deliveries before 
 
 In an item, "Goes down when these sell in Square" lists the products that use it up and how many each sale uses. Food trays can go down with nachos, and Airheads sold 3 for $1 use 3 per sale. Things like oil, kernels and cheese can be left untied and just counted.
 
-== Moving sections ==
+== Moving sections and items ==
 
-On the Stock tab, tap Move sections and use the arrows. Every page follows the same order.
+Under Inventory > Items, drag the dots next to a section or an item. It saves by itself, and every page follows the same order.
 
 == Mistakes ==
 
-Open History, tap the count or delivery, and tap Undo. Removed items can be brought back from the bottom of the Stock tab.
+Open History, tap the count or delivery, and tap Undo. Removed items can be brought back under Inventory > Items > Removed items.
 
 Square is only read. Nothing is ever changed there.
 
@@ -63,3 +63,7 @@ Move sections: put drinks, candy or anything else you count often at the top. St
 == Concession Inventory (0.2.1) ==
 
 The "Sold in Square but not lowering any item" list is gone from the Stock page.
+
+== Concession Inventory (0.3.0) ==
+
+Items are now added, edited and removed in WordPress under Inventory > Items. Sections, and items inside a section, are put in order there too by dragging them. The phone page is just for stock, counting, deliveries and reordering.

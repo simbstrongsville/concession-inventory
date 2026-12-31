@@ -1,6 +1,7 @@
 <?php
 /**
- * /wp-json/cinv/v1/*: everything the inventory page uses. Every route needs
+ * /wp-json/cinv/v1/*: everything the phone page uses. Items
+ * are changed in wp-admin (admin-items.php), not here. Every route needs
  * the cinv_manage capability (logged-in cookie + nonce).
  */
 
@@ -11,17 +12,10 @@ add_action(
 	function () {
 		$routes = array(
 			array( 'GET', '/state', 'cinv_rest_state' ),
-			array( 'POST', '/items', 'cinv_rest_save_item' ),
-			array( 'POST', '/items/bulk', 'cinv_rest_bulk_items' ),
-			array( 'GET', '/items/removed', 'cinv_rest_removed_items' ),
-			array( 'POST', '/items/(?P<id>\d+)', 'cinv_rest_save_item' ),
-			array( 'POST', '/items/(?P<id>\d+)/active', 'cinv_rest_item_active' ),
 			array( 'POST', '/(?P<kind>count|receive)', 'cinv_rest_save_batch' ),
-			array( 'POST', '/sections', 'cinv_rest_sections' ),
 			array( 'GET', '/history', 'cinv_rest_history' ),
 			array( 'GET', '/history/(?P<id>\d+)', 'cinv_rest_batch' ),
 			array( 'DELETE', '/history/(?P<id>\d+)', 'cinv_rest_delete_batch' ),
-			array( 'GET', '/products', 'cinv_rest_products' ),
 		);
 		foreach ( $routes as $r ) {
 			register_rest_route(
@@ -66,48 +60,6 @@ function cinv_rest_state() {
 	return cinv_rest_ok( cinv_state( true ) );
 }
 
-function cinv_rest_save_item( WP_REST_Request $req ) {
-	$in = (array) $req->get_json_params();
-	$new = ! $req['id'];
-	$id  = cinv_save_item( (int) $req['id'], $in );
-	if ( is_wp_error( $id ) ) {
-		return $id;
-	}
-	if ( $new && isset( $in['on_hand'] ) && is_numeric( $in['on_hand'] ) ) {
-		cinv_save_batch( 'count', array( array( 'item_id' => $id, 'qty' => $in['on_hand'] ) ), __( 'Starting amount', 'concession-inventory' ) );
-	}
-	return cinv_rest_ok( cinv_state() );
-}
-
-function cinv_rest_bulk_items( WP_REST_Request $req ) {
-	$in = (array) $req->get_json_params();
-	foreach ( isset( $in['items'] ) && is_array( $in['items'] ) ? array_slice( $in['items'], 0, 300 ) : array() as $item ) {
-		$id = cinv_save_item( 0, (array) $item );
-		if ( is_wp_error( $id ) ) {
-			return $id;
-		}
-	}
-	return cinv_rest_ok( cinv_state() );
-}
-
-function cinv_rest_sections( WP_REST_Request $req ) {
-	$in = (array) $req->get_json_params();
-	cinv_save_section_order( isset( $in['order'] ) && is_array( $in['order'] ) ? $in['order'] : array() );
-	return cinv_rest_ok( cinv_state() );
-}
-
-function cinv_rest_removed_items() {
-	return cinv_rest_ok( cinv_items( false ) );
-}
-
-/** Items are switched off, never deleted, so history keeps their names. */
-function cinv_rest_item_active( WP_REST_Request $req ) {
-	global $wpdb;
-	$in = (array) $req->get_json_params();
-	$wpdb->update( cinv_table( 'items' ), array( 'active' => empty( $in['active'] ) ? 0 : 1 ), array( 'id' => (int) $req['id'] ) ); // phpcs:ignore WordPress.DB
-	return cinv_rest_ok( cinv_state() );
-}
-
 function cinv_rest_save_batch( WP_REST_Request $req ) {
 	$in = (array) $req->get_json_params();
 	if ( 'count' === $req['kind'] && '' !== cinv_square_auth()['token'] ) {
@@ -145,13 +97,4 @@ function cinv_rest_batch( WP_REST_Request $req ) {
 function cinv_rest_delete_batch( WP_REST_Request $req ) {
 	cinv_delete_batch( (int) $req['id'] );
 	return cinv_rest_ok( cinv_state() );
-}
-
-function cinv_rest_products( WP_REST_Request $req ) {
-	$p = cinv_square_products( ! empty( $req['refresh'] ) );
-	if ( is_wp_error( $p ) ) {
-		$p->add_data( array( 'status' => 502 ) );
-		return $p;
-	}
-	return cinv_rest_ok( $p );
 }

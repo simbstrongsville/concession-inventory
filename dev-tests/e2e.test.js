@@ -29,43 +29,57 @@ const ok = (l, c, x) => { if (!c) fails++; console.log((c ? 'PASS ' : 'FAIL ') +
 	await p.waitForSelector('.tabs');
 	ok('comes back after login', p.url().includes('/concession-inventory/'), p.url());
 
-	await p.click('text=Add from Square');
-	await p.waitForSelector('.pick');
-	await shot('add-from-square');
-	for (const n of ['Water', 'Coke : Regular', 'Airheads', 'Twix']) await p.locator('.pick', { hasText: n }).click();
-	await p.click('text=Add ticked');
-	await p.waitForSelector('li[data-name=airheads]');
-	ok('four items added, "(3 for $1)" dropped from the name', await p.locator('li[data-name]').count() === 4);
-	ok('no list of other Square sales', !(await text('main')).includes('Sold in Square'));
+	// Items live in wp-admin.
+	const items = base + '/wp-admin/admin.php?page=cinv-items';
+	const d = await ctx.newPage(); d.setDefaultTimeout(8000);
+	d.on('pageerror', (e) => errs.push(e.message));
+	await d.setViewportSize({ width: 1200, height: 850 });
+	const dshot = (n) => d.screenshot({ path: `${shots}/${n}.png`, fullPage: true });
+	const line = (n) => d.locator('.cinv-row', { has: d.locator('.name', { hasText: n }) });
+	await d.goto(items); await d.click('text=Add from Square');
+	await dshot('admin-square');
+	for (const n of ['Water', 'Coke : Regular', 'Airheads', 'Twix']) await d.locator('label', { hasText: n }).click();
+	await d.click('#submit'); await d.waitForSelector('.notice-success');
+	ok('four items added, "(3 for $1)" dropped from the name', await d.locator('.cinv-row .name').count() === 4 && await d.locator('.cinv-row .name', { hasText: /^Airheads$/ }).count() === 1);
+	ok('Airheads use 3 per sale', (await line('Airheads').innerText()).includes('× 3'), await line('Airheads').innerText());
 
-	const add = async (f) => {
-		await p.click('text=Add item');
-		await p.fill('#f-name', f.name); await p.fill('#f-cat', f.cat);
-		if (f.size) await p.fill('#f-case', String(f.size));
-		if (f.unit) await p.fill('#f-unit', f.unit);
-		if (f.low) { await p.fill('#f-low', String(f.low)); if (f.lowCases) await p.selectOption('#f-lowunit', 'case'); }
-		if (f.hand) await p.fill('#f-hand', String(f.hand));
-		for (const t of f.ties || []) { await p.waitForSelector('#f-tie'); await p.selectOption('#f-tie', t); }
-		if (f.shot) await shot(f.shot);
-		await p.click('.btns >> text=Save');
-		await p.waitForSelector('.sheet', { state: 'detached' });
-	};
-	await add({ name: 'Hot dogs', cat: 'Food', size: 48, low: 1, lowCases: true, hand: 158, ties: ['HOTDOG', 'VOLDOG'], shot: 'add-item' });
-	await add({ name: 'Hot dog buns', cat: 'Food', size: 96, low: 60, hand: 160, ties: ['HOTDOG', 'VOLDOG'] });
-	await add({ name: 'Nacho cheese', cat: 'Food', unit: 'bag', low: 2, hand: 5 });
-	await add({ name: 'Popcorn kernels', cat: 'Food', unit: 'bag', low: 3, hand: 8 });
-	await add({ name: 'Food trays', cat: 'Supplies', size: 250, low: 100, hand: 430, ties: ['NACHO'] });
-	await add({ name: 'Popcorn boxes', cat: 'Supplies', size: 100, low: 100, hand: 340, ties: ['POP'] });
-	await add({ name: 'Napkins', cat: 'Supplies', unit: 'pack', low: 4, hand: 9 });
-	await row('Hot dogs').locator('button').click();
-	ok('low level reopens in cases', await p.inputValue('#f-low') === '1' && await p.inputValue('#f-lowunit') === 'case');
-	ok('two Square products tied', await p.locator('.tie').count() === 2);
-	await p.click('.scrim', { position: { x: 5, y: 5 } });
-	for (const [n, size, low] of [['Water', 24, 48], ['Coke', 24, 24], ['Airheads', 90, 90], ['Twix', 36, 12]]) {
-		await row(n).locator('button').click();
-		await p.fill('#f-case', String(size)); await p.fill('#f-low', String(low));
-		await p.click('.btns >> text=Save'); await p.waitForSelector('.sheet', { state: 'detached' });
+	await d.click('.page-title-action >> text=Add item');
+	const list = [
+		{ name: 'Hot dogs', cat: 'Food', size: 48, low: 1, lowCases: true, hand: 158, ties: ['HOTDOG', 'VOLDOG'] },
+		{ name: 'Hot dog buns', cat: 'Food', size: 96, low: 60, hand: 160, ties: ['HOTDOG', 'VOLDOG'] },
+		{ name: 'Nacho cheese', cat: 'Food', unit: 'bag', low: 2, hand: 5 },
+		{ name: 'Popcorn kernels', cat: 'Food', unit: 'bag', low: 3, hand: 8 },
+		{ name: 'Food trays', cat: 'Supplies', size: 250, low: 100, hand: 430, ties: ['NACHO'] },
+		{ name: 'Popcorn boxes', cat: 'Supplies', size: 100, low: 100, hand: 340, ties: ['POP'] },
+		{ name: 'Napkins', cat: 'Supplies', unit: 'pack', low: 4, hand: 9 }
+	];
+	for (const f of list) {
+		await d.fill('#cinv-name', f.name); await d.fill('#cinv-cat', f.cat);
+		if (f.size) await d.fill('#cinv-case', String(f.size));
+		if (f.unit) await d.fill('#cinv-unit', f.unit);
+		await d.fill('#cinv-low', String(f.low)); if (f.lowCases) await d.selectOption('[name=low_unit]', 'case');
+		await d.fill('#cinv-hand', String(f.hand));
+		for (const [n, t] of (f.ties || []).entries()) { if (n) await d.click('#cinv-tie-more'); await d.locator('.cinv-tie select').last().selectOption(t); }
+		await d.click('[name=another]'); await d.waitForSelector('.notice-success');
 	}
+	ok('add another keeps the section', await d.inputValue('#cinv-cat') === 'Supplies');
+	await d.locator('.cinv-tie select').selectOption('AIR');
+	ok('3 for $1 fills in 3', await d.inputValue('.cinv-tie input') === '3');
+	for (const [n, size, low] of [['Water', 24, 48], ['Coke', 24, 24], ['Airheads', 90, 90], ['Twix', 36, 12]]) {
+		await d.goto(items); await line(n).locator('.name').click();
+		await d.fill('#cinv-case', String(size)); await d.fill('#cinv-low', String(low));
+		await d.click('[name=save]'); await d.waitForSelector('.notice-success');
+	}
+	ok('ties survive an edit', (await line('Airheads').innerText()).includes('× 3'), await line('Airheads').innerText());
+	await line('Hot dogs').locator('.name').click();
+	ok('low level reopens in cases', await d.inputValue('#cinv-low') === '1' && await d.inputValue('[name=low_unit]') === 'case');
+	ok('two Square products tied', await d.locator('.cinv-tie').count() === 3);
+	await dshot('admin-edit');
+	await d.setViewportSize({ width: 390, height: 844 }); await dshot('admin-edit-phone');
+	await d.setViewportSize({ width: 1200, height: 850 });
+	await p.reload(); await p.waitForSelector('.tabs');
+	ok('all eleven show on the phone', await p.locator('li[data-name]').count() === 11);
+	ok('nothing to add or edit on the phone', !/Add item|Add from Square|Move sections|removed items/.test(await text('main')) && await p.locator('li[data-name] button').count() === 0, await text('main'));
 
 	await tab('receive');
 	const box = (n, part) => row(n).locator(`input[data-part=${part}]`);
@@ -88,11 +102,32 @@ const ok = (l, c, x) => { if (!c) fails++; console.log((c ? 'PASS ' : 'FAIL ') +
 	await shot('stock', { fullPage: true });
 
 	const heads = () => p.locator('main h2').allInnerTexts();
-	await p.click('text=Move sections');
-	await p.click('[aria-label="Move Drinks up"]');
-	await p.click('[aria-label="Move Food down"]');
-	await shot('move-sections');
-	await p.click('.btns >> text=Save'); await p.waitForSelector('.sheet', { state: 'detached' });
+	await d.goto(items);
+	const drag = async (from, to) => {
+		const a = await from.boundingBox(), z = await to.boundingBox();
+		await d.mouse.move(a.x + a.width / 2, a.y + a.height / 2); await d.mouse.down();
+		await d.mouse.move(a.x + a.width / 2, a.y - 10, { steps: 4 });
+		await d.mouse.move(z.x + a.width / 2, z.y + 3, { steps: 12 });
+		if (drag.shot) { await dshot(drag.shot); drag.shot = ''; }
+		await d.mouse.up();
+		await d.waitForFunction(() => document.getElementById('cinv-status').textContent === 'Order saved.');
+	};
+	const sec = (n) => d.locator(`.cinv-section[data-section=${n}] > header`);
+	drag.shot = 'admin-dragging';
+	await drag(line('Popcorn kernels').locator('.cinv-handle'), line('Hot dog buns'));
+	const inFood = () => d.locator('.cinv-section[data-section=Food] .name').allInnerTexts();
+	ok('item dragged to the top of its section', (await inFood()).join() === 'Popcorn kernels,Hot dog buns,Hot dogs,Nacho cheese', await inFood());
+	await drag(sec('Drinks').locator('.cinv-handle'), sec('Candy'));
+	await sec('Food').locator('.cinv-handle').press('ArrowDown');
+	await d.waitForTimeout(600);
+	await d.reload();
+	const secs = () => d.locator('.cinv-section h2').allInnerTexts();
+	ok('sections dragged, and moved with the arrow keys', (await secs()).join() === 'Drinks,Candy,Supplies,Food', await secs());
+	ok('item order kept after a reload', (await inFood())[0] === 'Popcorn kernels', await inFood());
+	await dshot('admin-items');
+	await d.setViewportSize({ width: 390, height: 844 }); await dshot('admin-items-phone'); await d.setViewportSize({ width: 1200, height: 850 });
+	await p.reload(); await p.waitForSelector('.tabs');
+	ok('phone follows the item order', (await p.locator('li[data-name] .name').allInnerTexts()).indexOf('Popcorn kernels') < (await p.locator('li[data-name] .name').allInnerTexts()).indexOf('Hot dogs'));
 	const want = 'Drinks,Candy,Supplies,Food';
 	ok('sections moved on Stock', (await heads()).slice(0, 4).join() === want, await heads());
 	await p.evaluate(() => { document.getElementById('toast').className = ''; }); await p.waitForTimeout(300);
@@ -140,11 +175,10 @@ const ok = (l, c, x) => { if (!c) fails++; console.log((c ? 'PASS ' : 'FAIL ') +
 	await p.click('text=Undo this count'); await p.click('.btns >> text=Undo it'); await p.waitForSelector('.sheet', { state: 'detached' });
 	await tab('stock');
 	ok('undo puts hot dogs back', (await row('Hot dogs').innerText()).includes('1 case'));
-	await row('Twix').locator('button').click(); await p.click('[data-act=remove]');
-	await p.waitForTimeout(100); await p.click('[data-act=doremove]'); await p.waitForSelector('.sheet', { state: 'detached' });
-	ok('removed', await row('Twix').count() === 0);
-	await p.click('text=Show removed items'); await p.click('text=Bring back'); await p.waitForSelector('li[data-name=twix]');
-	ok('brought back', true);
+	await d.goto(items); await line('Twix').locator('.gone').click(); await d.waitForSelector('.notice-success');
+	ok('removed', await line('Twix').count() === 0);
+	await d.click('text=Removed items'); await d.click('text=Bring back'); await d.waitForSelector('.notice-success');
+	ok('brought back', await line('Twix').count() === 1);
 	wp('update_option("cinv_dev_fail","1"); $s=get_option("cinv_sync"); $s["at"]=0; update_option("cinv_sync",$s);');
 	await p.reload(); await p.waitForSelector('.warn');
 	ok('warns when Square is down', (await text('.warn')).includes('could not be read'));
@@ -153,14 +187,15 @@ const ok = (l, c, x) => { if (!c) fails++; console.log((c ? 'PASS ' : 'FAIL ') +
 	const wide = await p.evaluate(() => document.documentElement.scrollWidth);
 	ok('no sideways scroll on a phone', wide <= 390, wide);
 
-	const d = await ctx.newPage(); await d.setViewportSize({ width: 1200, height: 850 });
 	await d.goto(base + '/concession-inventory/'); await d.waitForSelector('.tabs'); await d.screenshot({ path: `${shots}/stock-desktop.png` });
 	await d.goto(base + '/wp-admin/admin.php?page=cinv-settings'); await d.screenshot({ path: `${shots}/settings.png`, fullPage: true });
 	await d.click('#submit'); await d.waitForSelector('.notice-success'); ok('settings save', true);
 	ok('token survives an empty box', wp('echo cinv_settings()["access_token"];') === 'test-token');
 	await d.goto(base + '/wp-admin/admin.php?page=cinv'); ok('menu link opens the page', d.url().includes('/concession-inventory/'), d.url());
+	ok('forged save refused', (await ctx.request.post(base + '/wp-admin/admin-post.php', { form: { action: 'cinv_item_save', name: 'x' } })).status() === 403);
 	const c2 = await b.newContext(); const s = await c2.newPage();
 	await s.goto(base + '/wp-login.php'); await s.fill('#user_login', 'staff'); await s.fill('#user_pass', 'staff'); await s.click('#wp-submit'); await s.waitForLoadState();
+	ok('other users cannot open Items', (await s.goto(items)).status() === 403);
 	ok('other users are refused', (await s.goto(base + '/concession-inventory/')).status() === 403);
 	ok('no script errors', !errs.length, errs);
 	await b.close();

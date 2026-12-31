@@ -106,6 +106,18 @@ ok( 'sections A to Z at first', array_values( array_unique( array_column( cinv_i
 cinv_save_item( 0, array( 'name' => 'Cola', 'category' => 'Drinks' ) );
 cinv_save_section_order( array( 'Food', '' ) );
 ok( 'moved sections first, new ones last', array_values( array_unique( array_column( cinv_items(), 'category' ) ) ), array( 'Food', '', 'Drinks' ) );
+$abc = array();
+foreach ( array( 'A', 'B', 'C' ) as $n ) { $abc[ $n ] = cinv_save_item( 0, array( 'name' => $n, 'category' => 'Letters' ) ); }
+$names = function ( $c ) { return implode( ',', array_column( array_filter( cinv_items(), function ( $i ) use ( $c ) { return $i['category'] === $c; } ), 'name' ) ); };
+ok( 'items A to Z at first', $names( 'Letters' ), 'A,B,C' );
+cinv_save_item_order( array( $abc['C'], $abc['A'], $abc['B'] ) );
+ok( 'dragged order', $names( 'Letters' ), 'C,A,B' );
+cinv_save_item( 0, array( 'name' => 'AA', 'category' => 'Letters' ) );
+ok( 'a new item goes last', $names( 'Letters' ), 'C,A,B,AA' );
+cinv_save_item( $abc['C'], array( 'name' => 'C2', 'category' => 'Letters' ) );
+ok( 'editing keeps the place', $names( 'Letters' ), 'C2,A,B,AA' );
+cinv_save_item( $abc['A'], array( 'name' => 'A', 'category' => 'Drinks' ) );
+ok( 'moved to a section nobody dragged: A to Z', $names( 'Drinks' ), 'A,Cola' );
 $p = cinv_square_products( true );
 ok( 'products', count( $p ), 8 );
 ok( 'product category', $p[0], array( 'id' => 'AIR', 'name' => 'Airheads (3 for $1)', 'category' => 'Candy' ) );

@@ -1,5 +1,6 @@
 /* Concession Inventory page: Stock, Count, Received, Reorder, History.
- * Plain ES5-style JS, no build step. Reads window.CINV = { api, nonce, settings }.
+ * Plain ES5-style JS, no build step. Reads window.CINV = { api, nonce, settings, items }.
+ * Items are added and edited in wp-admin (admin-items.php), not here.
  * Numbers typed on Count and Received are kept in localStorage until saved, so
  * a locked phone or a reload doesn't lose them. */
 (function () {
@@ -20,9 +21,6 @@
 	var tab = 'stock';
 	var query = '';
 	var hist = null;
-	var products = null;   // Square products, loaded when first needed.
-	var form = null;       // Item being edited.
-	var order = [];        // Section names while they are being moved.
 	var busy = false;
 	var opener = null;
 
@@ -134,27 +132,20 @@
 		});
 		return out + (items.length ? '</ul>' : '');
 	}
-	function sectionNames() {
-		var out = [];
-		S.items.forEach(function (i) { if (out.indexOf(i.category) < 0) out.push(i.category); });
-		return out;
-	}
 	function searchBox() { return '<input class="search" type="search" id="q" placeholder="Find an item" aria-label="Find an item" value="' + esc(query) + '">'; }
 
 	function stockRow(i) {
 		var meta = i.counted_at ? 'Counted ' + when(i.counted_at) : 'Not counted yet';
 		if (i.sold) meta += ', about ' + round(i.sold) + ' sold since' + (i.counted_at ? '' : ' the first delivery');
 		if (i.expected != null && i.expected < 0) meta += '. Below zero: was a delivery missed?';
-		return '<button class="row" data-act="edit" data-id="' + i.id + '"><span class="info"><span class="name">' + esc(i.name) + '</span>' + (i.low ? '<span class="tag">Low</span>' : '') +
-			'<br><span class="meta">' + esc(meta) + '</span></span><span class="amt">' + (i.expected == null ? '–' : amount(i.expected, i)) + '</span></button>';
+		return '<div class="row"><span class="info"><span class="name">' + esc(i.name) + '</span>' + (i.low ? '<span class="tag">Low</span>' : '') +
+			'<br><span class="meta">' + esc(meta) + '</span></span><span class="amt">' + (i.expected == null ? '–' : amount(i.expected, i)) + '</span></div>';
 	}
 	function stock() {
-		var h = '<div class="tools">' + (S.items.length ? searchBox() : '') + '<button class="btn ghost" data-act="new">Add item</button>' +
-			(S.square.connected ? '<button class="btn ghost" data-act="bulk">Add from Square</button>' : '') + '</div>';
-		if (!S.items.length) h += '<p class="empty">No items yet. ' + (S.square.connected ? 'Start with “Add from Square” for the food you sell, then add supplies like napkins and trays one at a time.' : 'Add the food and supplies you want to keep track of.') + '</p>';
-		if (sectionNames().length > 1) h += '<button class="link move" data-act="sections">Move sections</button>';
+		if (!S.items.length) return '<p class="empty">No items yet.</p><div class="tools"><a class="btn" href="' + esc(C.items) + '">Add items in WordPress</a></div>';
+		var h = '<div class="tools">' + searchBox() + '</div>';
 		h += sections(S.items, stockRow);
-		return h + '<button class="link" data-act="removed">Show removed items</button>';
+		return h;
 	}
 
 	function entryRow(kind) {
@@ -171,7 +162,7 @@
 		};
 	}
 	function entry(kind) {
-		if (!S.items.length) return '<p class="empty">Add items on the Stock tab first.</p>';
+		if (!S.items.length) return '<p class="empty">Add items <a href="' + esc(C.items) + '">in WordPress</a> first.</p>';
 		return '<p class="lead">' + (kind === 'count' ? 'Type what is there now. Leave an item empty to skip it.' : 'Type what came in and it is added to the stock. Enter deliveries before you count.') + '</p>' +
 			'<div class="tools">' + searchBox() + '</div>' + sections(S.items, entryRow(kind)) +
 			'<div class="save"><div class="wrap"><input id="note" data-kind="' + kind + '" maxlength="190" aria-label="Note" placeholder="' + (kind === 'count' ? 'Note, like the game' : 'Note, like the store') + '" value="' + esc(drafts[kind].note) + '">' +
@@ -182,9 +173,9 @@
 		var low = S.items.filter(function (i) { return i.low; });
 		var unset = S.items.filter(function (i) { return i.low_level == null; }).length;
 		var h = low.length ? '<div class="tools"><button class="btn ghost" data-act="copy">Copy list</button></div>' + sections(low, function (i) {
-			return '<button class="row" data-act="edit" data-id="' + i.id + '"><span class="info"><span class="name">' + esc(i.name) + '</span><br><span class="meta">Low level is ' + esc(fmt(i.low_level, i)) + '</span></span><span class="amt">' + amount(i.expected, i, '', ' left') + '</span></button>';
+			return '<div class="row"><span class="info"><span class="name">' + esc(i.name) + '</span><br><span class="meta">Low level is ' + esc(fmt(i.low_level, i)) + '</span></span><span class="amt">' + amount(i.expected, i, '', ' left') + '</span></div>';
 		}) : '<p class="empty">Nothing is low right now.</p>';
-		if (unset) h += '<p class="lead">' + unset + ' ' + plural(unset, 'item') + ' ' + (unset === 1 ? 'has' : 'have') + ' no low level, so ' + (unset === 1 ? 'it' : 'they') + ' will never show here. Tap an item on the Stock tab to set one.</p>';
+		if (unset) h += '<p class="lead">' + unset + ' ' + plural(unset, 'item') + ' ' + (unset === 1 ? 'has' : 'have') + ' no low level, so ' + (unset === 1 ? 'it' : 'they') + ' will never show here. You can set one in <a href="' + esc(C.items) + '">WordPress</a>.</p>';
 		return h;
 	}
 
@@ -257,118 +248,10 @@
 	}
 	function closeSheet() {
 		sheetEl.innerHTML = '';
-		form = null;
 		document.body.style.overflow = '';
 		if (opener && document.contains(opener)) opener.focus({ preventScroll: true });
 		opener = null;
 	}
-	function val(id) { var e = document.getElementById(id); return e ? e.value.trim() : ''; }
-
-	function itemSheet(i) {
-		form = { id: i.id || 0, links: (i.links || []).map(function (l) { return { variation_id: l.variation_id, name: l.name, per_sale: l.per_sale }; }) };
-		var inCases = i.case_size > 1 && i.low_level > 0 && i.low_level % i.case_size === 0;
-		var cats = {};
-		S.items.forEach(function (x) { if (x.category) cats[x.category] = 1; });
-		openSheet('<h3>' + (i.id ? 'Edit item' : 'Add item') + '</h3>' +
-			'<label class="f">Name<input id="f-name" maxlength="190" value="' + esc(i.name) + '"></label>' +
-			'<label class="f">Section<input id="f-cat" list="cats" maxlength="100" placeholder="Like Food or Supplies" value="' + esc(i.category) + '"></label><datalist id="cats">' + Object.keys(cats).map(function (c) { return '<option value="' + esc(c) + '">'; }).join('') + '</datalist>' +
-			'<div class="two"><label class="f">How many in a case<input id="f-case" type="number" inputmode="numeric" min="0" placeholder="No case" value="' + (i.case_size > 1 ? i.case_size : '') + '"></label>' +
-			'<label class="f">Counted by<input id="f-unit" maxlength="40" placeholder="each" value="' + esc(i.unit) + '"></label></div>' +
-			'<span class="hint">Leave the case box empty if you count it one way, like bags or rolls.</span>' +
-			'<div class="two"><label class="f">Low when it reaches<input id="f-low" type="number" inputmode="decimal" min="0" step="any" placeholder="Never" value="' + (i.low_level == null ? '' : inCases ? i.low_level / i.case_size : i.low_level) + '"></label>' +
-			'<select id="f-lowunit" aria-label="Low level in"><option value="1">singles</option><option value="case"' + (inCases ? ' selected' : '') + '>cases</option></select></div>' +
-			(i.id ? '' : '<label class="f">On hand now, in singles<small>Optional. You can also count it later.</small><input id="f-hand" type="number" inputmode="decimal" min="0" step="any"></label>') +
-			(S.square.connected ? '<div class="f">Goes down when these sell in Square<small>Optional. The number is how many of this item one sale uses.</small></div><div id="ties"></div>' : '') +
-			'<div class="btns">' + (i.id ? '<button class="btn danger" data-busy data-act="remove" data-id="' + i.id + '">Remove</button>' : '<button class="btn ghost" data-act="close">Cancel</button>') +
-			'<button class="btn" data-busy data-act="saveitem">Save</button></div>');
-		caseChanged();
-		if (S.square.connected) { ties(); loadProducts(ties); }
-	}
-	function caseChanged() {
-		var s = document.getElementById('f-lowunit');
-		if (!s) return;
-		var has = Number(val('f-case')) > 1;
-		s.style.display = has ? '' : 'none';
-		if (!has) s.value = '1';
-	}
-	function loadProducts(then) {
-		if (products) return then();
-		api('GET', '/products').then(function (d) { products = d; then(); }, function (e) { toast(e.message); });
-	}
-	function ties() {
-		var box = document.getElementById('ties');
-		if (!box || !form) return;
-		var used = {}, h = '';
-		form.links.forEach(function (l, n) {
-			used[l.variation_id] = 1;
-			var gone = products && !products.some(function (p) { return p.id === l.variation_id; });
-			h += '<div class="tie"><span class="info">' + esc(l.name) + (gone ? '<br><span class="meta">No longer sold in Square</span>' : '') + '</span><input type="number" inputmode="decimal" min="0" step="any" data-per="' + n + '" value="' + l.per_sale + '" aria-label="How many one sale of ' + esc(l.name) + ' uses"><button data-act="untie" data-n="' + n + '" aria-label="Remove ' + esc(l.name) + '">✕</button></div>';
-		});
-		h += products ? '<select id="f-tie" aria-label="Add a Square product"><option value="">Add a Square product…</option>' + products.filter(function (p) { return !used[p.id]; }).map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(p.name) + '</option>'; }).join('') + '</select>' : '<span class="hint">Loading Square products…</span>';
-		box.innerHTML = h;
-	}
-	// "Airheads (3 for $1)" uses 3 per sale.
-	function perSale(name) { var m = /\b(\d+)\s+for\s+\$/i.exec(name); return m ? Number(m[1]) || 1 : 1; }
-
-	function saveItem() {
-		var size = Math.floor(Number(val('f-case'))) || 0, low = val('f-low');
-		var body = {
-			name: val('f-name'), category: val('f-cat'), unit: val('f-unit'), case_size: size,
-			low_level: low === '' ? null : round(Number(low) * (val('f-lowunit') === 'case' && size > 1 ? size : 1))
-		};
-		if (!body.name) { toast('Give the item a name.'); document.getElementById('f-name').focus(); return; }
-		if (S.square.connected) body.links = form.links;
-		if (val('f-hand') !== '') body.on_hand = Number(val('f-hand'));
-		var path = '/items' + (form.id ? '/' + form.id : '');
-		run(function () { return api('POST', path, body); }, function (d) { S = d; closeSheet(); render(); toast('Saved ' + body.name + '.'); });
-	}
-
-	function bulkSheet() {
-		openSheet('<h3>Add from Square</h3><p class="hint">Loading Square products…</p>');
-		loadProducts(function () {
-			var used = {};
-			S.items.forEach(function (i) { i.links.forEach(function (l) { used[l.variation_id] = 1; }); });
-			var left = products.filter(function (p) { return !used[p.id]; });
-			openSheet('<h3>Add from Square</h3><p class="hint">Tick the things you stock as they are sold, like drinks and candy. Each one becomes an item that goes down when it sells. For made food like nachos, add the parts you count instead.</p>' +
-				(left.length ? left.map(function (p) {
-					var n = perSale(p.name);
-					return '<label class="pick"><input type="checkbox" value="' + esc(p.id) + '"><span>' + esc(p.name) + (n > 1 ? ' <span class="meta">uses ' + n + ' per sale</span>' : '') + '</span></label>';
-				}).join('') : '<p>Everything in Square is already tied to an item.</p>') +
-				'<div class="btns"><button class="btn ghost" data-act="close">Cancel</button><button class="btn" data-busy data-act="addbulk">Add ticked</button></div>');
-		});
-	}
-	function addBulk() {
-		var ids = Array.prototype.map.call(sheetEl.querySelectorAll('.pick input:checked'), function (c) { return c.value; });
-		if (!ids.length) { toast('Tick at least one.'); return; }
-		var list = products.filter(function (p) { return ids.indexOf(p.id) > -1; }).map(function (p) {
-			return { name: p.name.replace(/\s*\(\d+\s+for\s+\$[^)]*\)/i, ''), category: p.category || 'Food', links: [{ variation_id: p.id, name: p.name, per_sale: perSale(p.name) }] };
-		});
-		run(function () { return api('POST', '/items/bulk', { items: list }); }, function (d) { S = d; closeSheet(); render(); toast('Added ' + list.length + ' ' + plural(list.length, 'item') + '. Tap one to set its case size and low level.'); });
-	}
-
-	/* One order for every page: Stock, Count, Received, Reorder, saved counts, email. */
-	function sectionSheet() {
-		order = sectionNames();
-		openSheet('<h3>Move sections</h3><p class="hint">Put the ones you count most at the top. Every page and the low-stock email use this order.</p><div id="order"></div>' +
-			'<div class="btns"><button class="btn ghost" data-act="close">Cancel</button><button class="btn" data-busy data-act="saveorder">Save</button></div>');
-		orderList();
-	}
-	function orderList() {
-		document.getElementById('order').innerHTML = order.map(function (c, n) {
-			var name = esc(c || 'Other');
-			return '<div class="tie"><span class="info"><b>' + name + '</b></span>' +
-				'<button class="arrow" data-act="up" data-id="' + n + '" aria-label="Move ' + name + ' up"' + (n === 0 ? ' disabled' : '') + '>↑</button>' +
-				'<button class="arrow" data-act="down" data-id="' + n + '" aria-label="Move ' + name + ' down"' + (n === order.length - 1 ? ' disabled' : '') + '>↓</button></div>';
-		}).join('');
-	}
-	function moveSection(n, by) {
-		order.splice(n + by, 0, order.splice(n, 1)[0]);
-		orderList();
-		// Keep the keyboard on the section that moved.
-		var row = document.getElementById('order').children[n + by];
-		(row.querySelector('[data-act=' + (by < 0 ? 'up' : 'down') + ']:not([disabled])') || row.querySelector('button:not([disabled])')).focus({ preventScroll: true });
-	}
-
 	function batchSheet(b, saved) {
 		var count = b.kind === 'count', h = '<h3>' + (saved ? 'Saved' : count ? 'Count' : 'Delivery') + '</h3><p class="hint">' + esc(when(b.at, true)) + (b.note ? ', ' + esc(b.note) : '') + '</p>';
 		if (saved && count) {
@@ -412,25 +295,7 @@
 	var acts = {
 		tab: function (b) { go(b.getAttribute('data-tab')); },
 		close: closeSheet,
-		'new': function () { itemSheet({ name: '', category: '', unit: '', case_size: 0, low_level: null }); },
-		edit: function (b, id) { itemSheet(item(id)); },
-		bulk: bulkSheet,
-		sections: sectionSheet,
-		up: function (b, n) { moveSection(n, -1); },
-		down: function (b, n) { moveSection(n, 1); },
-		saveorder: function () { run(function () { return api('POST', '/sections', { order: order }); }, function (d) { S = d; closeSheet(); render(); toast('Order saved.'); }); },
-		addbulk: addBulk,
-		saveitem: saveItem,
-		untie: function (b) { form.links.splice(Number(b.getAttribute('data-n')), 1); ties(); },
 		save: function (b) { save(b.getAttribute('data-kind')); },
-		remove: function (b, id) { confirmSheet('Remove this item?', 'It leaves the lists, but its history is kept and you can bring it back.', 'Remove', 'doremove', id); },
-		doremove: function (b, id) { run(function () { return api('POST', '/items/' + id + '/active', { active: 0 }); }, function (d) { S = d; closeSheet(); render(); toast('Removed.'); }); },
-		restore: function (b, id) { run(function () { return api('POST', '/items/' + id + '/active', { active: 1 }); }, function (d) { S = d; closeSheet(); render(); toast('Item is back.'); }); },
-		removed: function () {
-			run(function () { return api('GET', '/items/removed'); }, function (d) {
-				openSheet('<h3>Removed items</h3>' + (d.length ? d.map(function (i) { return '<div class="line"><span class="info"><b>' + esc(i.name) + '</b></span><button class="btn ghost" data-busy data-act="restore" data-id="' + i.id + '">Bring back</button></div>'; }).join('') : '<p>None.</p>') + '<div class="btns"><button class="btn" data-act="close">Done</button></div>');
-			});
-		},
 		batch: function (b, id) { run(function () { return api('GET', '/history/' + id); }, function (d) { batchSheet(d); }); },
 		'ask-undo': function (b, id) { confirmSheet('Undo this entry?', 'Its numbers are deleted and the stock is worked out again without them.', 'Undo it', 'undo', id); },
 		undo: function (b, id) { run(function () { return api('DELETE', '/history/' + id); }, function (d) { S = d; closeSheet(); loadHistory(); render(); toast('Undone.'); }); },
@@ -447,8 +312,6 @@
 	document.addEventListener('input', function (e) {
 		var t = e.target, kind = t.getAttribute('data-kind'), d;
 		if (t.id === 'q') { query = t.value; filter(); }
-		else if (t.id === 'f-case') caseChanged();
-		else if (t.hasAttribute('data-per')) form.links[Number(t.getAttribute('data-per'))].per_sale = Number(t.value) || 0;
 		else if (t.id === 'note') { d = drafts[kind]; d.note = t.value; keep(kind, d); }
 		else if (t.hasAttribute('data-part')) {
 			d = drafts[kind];
@@ -459,12 +322,6 @@
 			updateEntry(kind, item(Number(id)));
 			updateSave();
 		}
-	});
-	document.addEventListener('change', function (e) {
-		if (e.target.id !== 'f-tie' || !e.target.value) return;
-		var p = products.filter(function (x) { return x.id === e.target.value; })[0];
-		form.links.push({ variation_id: p.id, name: p.name, per_sale: perSale(p.name) });
-		ties();
 	});
 	document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && sheetEl.innerHTML) closeSheet(); });
 	// Coming back to the page after a game: pick up new sales without losing anything.

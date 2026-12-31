@@ -100,6 +100,7 @@ function cinv_items( $active = true ) {
 			'id'         => (int) $r->id,
 			'name'       => $r->name,
 			'category'   => $r->category,
+			'sort'       => (int) $r->sort,
 			'unit'       => $r->unit,
 			'case_size'  => (int) $r->case_size,
 			'low_level'  => $low,
@@ -122,10 +123,18 @@ function cinv_sort( array $rows ) {
 		function ( $a, $b ) use ( $place ) {
 			$pa = isset( $place[ $a['category'] ] ) ? $place[ $a['category'] ] : PHP_INT_MAX;
 			$pb = isset( $place[ $b['category'] ] ) ? $place[ $b['category'] ] : PHP_INT_MAX;
-			return $pa <=> $pb ?: strcasecmp( $a['category'], $b['category'] ) ?: strcmp( $a['category'], $b['category'] ) ?: strnatcasecmp( $a['name'], $b['name'] );
+			return $pa <=> $pb ?: strcasecmp( $a['category'], $b['category'] ) ?: strcmp( $a['category'], $b['category'] ) ?: $a['sort'] <=> $b['sort'] ?: strnatcasecmp( $a['name'], $b['name'] );
 		}
 	);
 	return $rows;
+}
+
+/** Save the order of one section's items, by id. */
+function cinv_save_item_order( array $ids ) {
+	global $wpdb;
+	foreach ( array_values( $ids ) as $n => $id ) {
+		$wpdb->update( cinv_table( 'items' ), array( 'sort' => $n + 1 ), array( 'id' => (int) $id ) ); // phpcs:ignore WordPress.DB
+	}
 }
 
 /** Save the section order. Sections not in the list (all their items removed) keep a place after it. */
@@ -162,13 +171,20 @@ function cinv_save_item( $id, array $in ) {
 		'low_level' => $low,
 	);
 	// phpcs:disable WordPress.DB
+	// New in a section that has been dragged into an order: last. Else A to Z.
+	$top  = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT MAX(sort) FROM ' . cinv_table( 'items' ) . ' WHERE category = %s', $row['category'] ) );
+	$last = $top ? $top + 1 : 0;
 	if ( $id ) {
-		if ( ! $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM ' . cinv_table( 'items' ) . ' WHERE id = %d', $id ) ) ) {
+		$old = $wpdb->get_row( $wpdb->prepare( 'SELECT category FROM ' . cinv_table( 'items' ) . ' WHERE id = %d', $id ) );
+		if ( ! $old ) {
 			return new WP_Error( 'cinv_missing', __( 'That item no longer exists.', 'concession-inventory' ), array( 'status' => 404 ) );
+		}
+		if ( $old->category !== $row['category'] ) {
+			$row['sort'] = $last;
 		}
 		$wpdb->update( cinv_table( 'items' ), $row, array( 'id' => $id ) );
 	} else {
-		$wpdb->insert( cinv_table( 'items' ), $row );
+		$wpdb->insert( cinv_table( 'items' ), $row + array( 'sort' => $last ) );
 		$id = (int) $wpdb->insert_id;
 	}
 	if ( isset( $in['links'] ) && is_array( $in['links'] ) ) {
@@ -301,7 +317,7 @@ function cinv_batch( $id ) {
 	if ( ! $b ) {
 		return null;
 	}
-	$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT m.*, i.name, i.category, i.unit, i.case_size FROM ' . cinv_table( 'moves' ) . ' m JOIN ' . cinv_table( 'items' ) . ' i ON i.id = m.item_id WHERE m.batch_id = %d', $id ) );
+	$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT m.*, i.name, i.category, i.sort, i.unit, i.case_size FROM ' . cinv_table( 'moves' ) . ' m JOIN ' . cinv_table( 'items' ) . ' i ON i.id = m.item_id WHERE m.batch_id = %d', $id ) );
 	// phpcs:enable
 	$lines = array();
 	foreach ( $rows as $r ) {
@@ -309,6 +325,7 @@ function cinv_batch( $id ) {
 			'item_id'   => (int) $r->item_id,
 			'name'      => $r->name,
 			'category'  => $r->category,
+			'sort'      => (int) $r->sort,
 			'unit'      => $r->unit,
 			'case_size' => (int) $r->case_size,
 			'qty'       => cinv_num( $r->qty ),

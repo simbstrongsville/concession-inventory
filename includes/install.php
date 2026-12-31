@@ -46,7 +46,8 @@ function cinv_install_tables() {
 	require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 	$charset = $wpdb->get_charset_collate();
 
-	// low_level is in single units; NULL = never listed as low.
+	// low_level is in single units; NULL = never listed as low. sort = place in
+	// its section, 0 while nobody has dragged that section (then it's A to Z).
 	dbDelta(
 		'CREATE TABLE ' . cinv_table( 'items' ) . " (
   id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
@@ -56,6 +57,7 @@ function cinv_install_tables() {
   case_size int(11) NOT NULL DEFAULT 0,
   low_level decimal(12,2) NULL,
   active tinyint(1) NOT NULL DEFAULT 1,
+  sort int(11) NOT NULL DEFAULT 0,
   PRIMARY KEY  (id)
 ) $charset;"
 	);
