@@ -1,7 +1,7 @@
 === Concession Inventory ===
 Requires at least: 6.3
 Requires PHP: 7.4
-Stable tag: 0.3.0
+Stable tag: 0.3.1
 License: GPL-2.0-or-later
 
 Simple inventory for the concession stand: count on a phone after each game, enter deliveries, and see what to reorder.
@@ -67,3 +67,7 @@ The "Sold in Square but not lowering any item" list is gone from the Stock page.
 == Concession Inventory (0.3.0) ==
 
 Items are now added, edited and removed in WordPress under Inventory > Items. Sections, and items inside a section, are put in order there too by dragging them. The phone page is just for stock, counting, deliveries and reordering.
+
+== Concession Inventory (0.3.1) ==
+
+Items with an empty "Counted by" are now set to "each", and new items start with it.

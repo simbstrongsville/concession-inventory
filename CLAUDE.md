@@ -75,6 +75,8 @@ dev-tests/                 Not in the zip
   "used" rather than "short") and `received`, so later changes to ties don't
   rewrite history. Two things do recalculate them: late sales, and undoing an
   earlier entry.
+- `items.unit` ("Counted by") is never empty: blank is saved as "each" (0.3.1,
+  Bob's request), which shows as a plain number.
 - Items are switched off (`active`), never deleted.
 
 ## Square sync

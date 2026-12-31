@@ -295,7 +295,7 @@ function cinv_tie_row( $products, $tie = null ) {
 }
 
 function cinv_item_form( $id ) {
-	$i    = array( 'name' => '', 'category' => isset( $_GET['section'] ) ? sanitize_text_field( wp_unslash( $_GET['section'] ) ) : '', 'unit' => '', 'case_size' => 0, 'low_level' => null, 'links' => array() ); // phpcs:ignore WordPress.Security.NonceVerification
+	$i    = array( 'name' => '', 'category' => isset( $_GET['section'] ) ? sanitize_text_field( wp_unslash( $_GET['section'] ) ) : '', 'unit' => 'each', 'case_size' => 0, 'low_level' => null, 'links' => array() ); // phpcs:ignore WordPress.Security.NonceVerification
 	$all  = cinv_items();
 	$cats = array_filter( array_unique( array_column( $all, 'category' ) ) );
 	if ( $id ) {
@@ -343,7 +343,7 @@ function cinv_item_form( $id ) {
 				<th scope="row"><label for="cinv-unit"><?php esc_html_e( 'Counted by', 'concession-inventory' ); ?></label></th>
 				<td>
 					<input id="cinv-unit" name="unit" maxlength="40" placeholder="each" value="<?php echo esc_attr( $i['unit'] ); ?>">
-					<p class="description"><?php esc_html_e( 'One word, like bag, pack or roll. Leave empty for single pieces.', 'concession-inventory' ); ?></p>
+					<p class="description"><?php esc_html_e( 'One word, like bag, pack or roll. Use "each" for single pieces.', 'concession-inventory' ); ?></p>
 				</td>
 			</tr>
 			<tr>
