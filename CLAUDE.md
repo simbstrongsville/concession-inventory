@@ -22,7 +22,8 @@ What Bob asked for:
 - Ingredient tracking "might be overkill": keep it optional and simple.
 - **Bob, the concessions head and the assistant use it** (0.4.0, Bob's request),
   always with a login. Not volunteers: ask before opening it up further.
-- Low stock: both a list and an email. One storage location.
+- Low stock: a list, and an email that is **off** unless switched on in Settings
+  (0.4.2, Bob's request; setting `send_low`). One storage location.
 
 ## Working rules (from Bob, the owner)
 

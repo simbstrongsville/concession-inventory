@@ -9,7 +9,7 @@ let fails = 0;
 const ok = (l, c, x) => { if (!c) fails++; console.log((c ? 'PASS ' : 'FAIL ') + l + (c ? '' : ' ' + JSON.stringify(x))); };
 
 (async () => {
-	wp('global $wpdb; foreach (array("items","links","batches","moves","sales") as $t) $wpdb->query("DELETE FROM ".cinv_table($t)); foreach (array("cinv_section_order","cinv_sync","cinv_dev_orders","cinv_dev_fail","cinv_dev_mails") as $o) delete_option($o); update_option("cinv_settings", array("access_token"=>"test-token","location_ids"=>array("LOC1"))); if (!username_exists("staff")) wp_create_user("staff","staff","staff@example.com");');
+	wp('global $wpdb; foreach (array("items","links","batches","moves","sales") as $t) $wpdb->query("DELETE FROM ".cinv_table($t)); foreach (array("cinv_section_order","cinv_sync","cinv_dev_orders","cinv_dev_fail","cinv_dev_mails") as $o) delete_option($o); update_option("cinv_settings", array("access_token"=>"test-token","location_ids"=>array("LOC1"),"send_low"=>1)); if (!username_exists("staff")) wp_create_user("staff","staff","staff@example.com");');
 	const sell = (id, lines) => wp(`$l=array(); foreach (json_decode("${JSON.stringify(lines).replace(/"/g, '\\"')}",true) as $v=>$q) $l[]=array("uid"=>$v,"catalog_object_id"=>$v,"name"=>ucfirst(strtolower($v)),"quantity"=>(string)$q); update_option("cinv_dev_orders", array_merge((array)get_option("cinv_dev_orders",array()), array(array("id"=>"${id}","location_id"=>"LOC1","closed_at"=>gmdate("c"),"line_items"=>$l)))); $s=get_option("cinv_sync"); if ($s) { $s["at"]=0; update_option("cinv_sync",$s); }`);
 	sell('old', { POP: 12 });
 	const b = await chromium.launch();
@@ -191,7 +191,10 @@ const ok = (l, c, x) => { if (!c) fails++; console.log((c ? 'PASS ' : 'FAIL ') +
 
 	await d.goto(base + '/concession-inventory/'); await d.waitForSelector('.tabs'); await d.screenshot({ path: `${shots}/stock-desktop.png` });
 	await d.goto(base + '/wp-admin/admin.php?page=cinv-settings'); await d.screenshot({ path: `${shots}/settings.png`, fullPage: true });
-	await d.click('#submit'); await d.waitForSelector('.notice-success'); ok('settings save', true);
+	await d.uncheck('[name=send_low]'); await d.click('#submit'); await d.waitForSelector('.notice-success');
+	ok('email box switches it off', wp('echo cinv_settings()["send_low"];') === '0' && !(await d.isChecked('[name=send_low]')));
+	await d.check('[name=send_low]'); await d.click('#submit'); await d.waitForSelector('.notice-success');
+	ok('and on again', wp('echo cinv_settings()["send_low"];') === '1');
 	ok('token survives an empty box', wp('echo cinv_settings()["access_token"];') === 'test-token');
 	await d.goto(base + '/wp-admin/admin.php?page=cinv'); ok('menu link opens the page', d.url().includes('/concession-inventory/'), d.url());
 	ok('forged save refused', (await ctx.request.post(base + '/wp-admin/admin-post.php', { form: { action: 'cinv_item_save', name: 'x' } })).status() === 403);

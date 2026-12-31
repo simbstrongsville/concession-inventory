@@ -79,6 +79,9 @@ delete_option( 'cinv_dev_fail' );
 cinv_sync_sales();
 ok( 'catches up after a week down', st( $dog )['expected'], 46 );
 ok( 'low', st( $dog )['low'], true );
+update_option( 'cinv_settings', array( 'low_email' => 1 ) + get_option( 'cinv_settings' ) ); // Saved by 0.4.1 or older.
+ok( 'no email unless switched on', array( cinv_send_low_email( cinv_items() ), get_option( 'cinv_dev_mails' ) ), array( '', false ) );
+update_option( 'cinv_settings', array( 'send_low' => 1 ) + get_option( 'cinv_settings' ) );
 ok( 'email sent', cinv_send_low_email( cinv_items() ), 'sent' );
 $m = get_option( 'cinv_dev_mails' )[0];
 ok( 'email lists only low items', strpos( $m['message'], 'Hot dogs' ) && ! strpos( $m['message'], 'Napkins' ), true );

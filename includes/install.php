@@ -20,7 +20,7 @@ function cinv_settings() {
 		array(
 			'access_token' => '',      // '' = borrow the menu board plugin's connection, if there is one.
 			'location_ids' => array(), // Empty = the menu board's locations, else every active one.
-			'low_email'    => 1,
+			'send_low'     => 0,       // Low-stock email after a count. Off since 0.4.2; the old key, low_email, was on and is ignored.
 			'email_to'     => '',      // '' = the site's admin email.
 		)
 	);

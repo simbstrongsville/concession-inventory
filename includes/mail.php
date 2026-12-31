@@ -1,6 +1,7 @@
 <?php
 /**
- * The low-stock email: one after each count, only when something is low.
+ * The low-stock email: one after each count, only when something is low
+ * and only when it's switched on in Settings (off unless Bob turns it on).
  * wp_mail() only (the site uses WP Mail SMTP); no hard-coded From.
  */
 
@@ -38,7 +39,7 @@ function cinv_email_to() {
  */
 function cinv_send_low_email( array $items ) {
 	$s = cinv_settings();
-	if ( ! $s['low_email'] ) {
+	if ( ! $s['send_low'] ) {
 		return '';
 	}
 	$low = array_values( array_filter( $items, function ( $i ) {

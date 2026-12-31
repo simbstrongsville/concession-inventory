@@ -48,8 +48,8 @@ add_action(
 		if ( isset( $_POST['has_locations'] ) ) { // Not shown (and not changed) when Square can't be reached.
 			$s['location_ids'] = isset( $_POST['location_ids'] ) ? array_map( 'sanitize_text_field', (array) wp_unslash( $_POST['location_ids'] ) ) : array();
 		}
-		$s['low_email'] = empty( $_POST['low_email'] ) ? 0 : 1;
-		$s['email_to']  = isset( $_POST['email_to'] ) ? sanitize_email( wp_unslash( $_POST['email_to'] ) ) : '';
+		$s['send_low'] = empty( $_POST['send_low'] ) ? 0 : 1;
+		$s['email_to'] = isset( $_POST['email_to'] ) ? sanitize_email( wp_unslash( $_POST['email_to'] ) ) : '';
 		update_option( 'cinv_settings', $s, false );
 		delete_transient( 'cinv_locations' );
 		delete_transient( 'cinv_products' );
@@ -128,7 +128,7 @@ function cinv_settings_page() {
 			<table class="form-table" role="presentation">
 				<tr>
 					<th scope="row"><?php esc_html_e( 'After each count', 'concession-inventory' ); ?></th>
-					<td><label><input type="checkbox" name="low_email" value="1" <?php checked( $s['low_email'] ); ?>> <?php esc_html_e( 'Email the list of low items (nothing is sent when nothing is low)', 'concession-inventory' ); ?></label></td>
+					<td><label><input type="checkbox" name="send_low" value="1" <?php checked( $s['send_low'] ); ?>> <?php esc_html_e( 'Send an email with the low items. Unticked, no emails go out; the Reorder page still lists them.', 'concession-inventory' ); ?></label></td>
 				</tr>
 				<tr>
 					<th scope="row"><label for="cinv-email"><?php esc_html_e( 'Send to', 'concession-inventory' ); ?></label></th>

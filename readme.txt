@@ -1,7 +1,7 @@
 === Concession Inventory ===
 Requires at least: 6.3
 Requires PHP: 7.4
-Stable tag: 0.4.1
+Stable tag: 0.4.2
 License: GPL-2.0-or-later
 
 Simple inventory for the concession stand: count on a phone after each game, enter deliveries, and see what to reorder.
@@ -9,7 +9,7 @@ Simple inventory for the concession stand: count on a phone after each game, ent
 == Getting started ==
 
 1. In WordPress, open Inventory > Settings. If the site also runs the Concession Menu Board plugin, Square is already connected. Otherwise paste a Square access token (it needs ITEMS_READ, MERCHANT_PROFILE_READ and ORDERS_READ).
-2. Check "Count sales from" and "Send to" for the low-stock email, then save.
+2. Check "Count sales from", then save. To get an email when something is low, tick the box under "Low-stock email" too.
 3. Open Inventory > Items. "Add from Square" adds drinks, candy and other things you sell just as you buy them. "Add item" adds supplies and ingredients.
 4. Edit each item to set how many come in a case and when it is low.
 5. Open Inventory on your phone and do a first count. From then on, sales lower the expected amounts.
@@ -91,3 +91,7 @@ The menu and the role need Concession Menu Board 0.12.0 or newer.
 == Concession Inventory (0.4.1) ==
 
 The Settings link is gone from the top of the phone page. Settings are in WordPress under Inventory > Settings.
+
+== Concession Inventory (0.4.2) ==
+
+Low-stock emails are off. To turn them on, go to Inventory > Settings, tick the box under "Low-stock email" and save. The Reorder page works the same either way.
