@@ -1,7 +1,7 @@
 === Concession Inventory ===
 Requires at least: 6.3
 Requires PHP: 7.4
-Stable tag: 0.1.2
+Stable tag: 0.1.3
 License: GPL-2.0-or-later
 
 Simple inventory for the concession stand: count on a phone after each game, enter deliveries, and see what to reorder.
@@ -47,3 +47,7 @@ The Stock list shows the total in large type, with the cases in small grey type 
 == Concession Inventory (0.1.2) ==
 
 The total also comes first on Count, Received, Reorder, History and in the low-stock email, like "116 (2 cases + 20)".
+
+== Concession Inventory (0.1.3) ==
+
+The menu at the bottom of the page now has icons and a dark green background, so it is easier to spot.

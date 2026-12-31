@@ -8,6 +8,14 @@
 	var app = document.getElementById('app');
 	var sheetEl = document.getElementById('sheet');
 	var TABS = [['stock', 'Stock'], ['count', 'Count'], ['receive', 'Received'], ['reorder', 'Reorder'], ['history', 'History']];
+	// Bottom menu icons: 24x24 line drawings.
+	var ICONS = {
+		stock: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',
+		count: '<path d="M9 4H6.5A1.5 1.5 0 0 0 5 5.5v14A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5v-14A1.5 1.5 0 0 0 17.5 4H15"/><rect x="9" y="2.5" width="6" height="3.5" rx="1"/><path d="M8.5 13.5l2.5 2.5 4.5-5"/>',
+		receive: '<path d="M2 6h12v11H2zM14 10h4l4 4v3h-8z"/><circle cx="6.5" cy="18" r="2"/><circle cx="17.5" cy="18" r="2"/>',
+		reorder: '<path d="M2.5 4H5l2.5 11.5h10.5L20.5 8H6"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/>',
+		history: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>'
+	};
 	var S = null;          // Last state from the server.
 	var tab = 'stock';
 	var query = '';
@@ -194,7 +202,7 @@
 		else if (!S.square.connected && tab === 'stock') h += '<p class="warn">Square is not connected, so sales do not lower the stock. You can connect it in Settings.</p>';
 		h += { stock: stock, count: function () { return entry('count'); }, receive: function () { return entry('receive'); }, reorder: reorder, history: history }[tab]();
 		h += '</main><nav class="tabs" aria-label="Pages"><div class="wrap">' + TABS.map(function (t) {
-			return '<button data-act="tab" data-tab="' + t[0] + '"' + (t[0] === tab ? ' aria-current="page"' : '') + '>' + t[1] + (t[0] === 'reorder' && low ? ' <b>' + low + '</b>' : '') + '</button>';
+			return '<button data-act="tab" data-tab="' + t[0] + '"' + (t[0] === tab ? ' aria-current="page"' : '') + '><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS[t[0]] + '</svg>' + (t[0] === 'reorder' && low ? '<b>' + low + '<span class="sr"> low</span></b>' : '') + '</span><span>' + t[1] + '</span></button>';
 		}).join('') + '</div></nav>';
 		app.innerHTML = h;
 		if (tab === 'count' || tab === 'receive') S.items.forEach(function (i) { updateEntry(tab, i); });
