@@ -166,7 +166,7 @@ function cinv_save_item( $id, array $in ) {
 	$row = array(
 		'name'      => $name,
 		'category'  => $text( 'category', 100 ),
-		'unit'      => '' === $text( 'unit', 40 ) ? 'each' : $text( 'unit', 40 ),
+		'unit'      => $text( 'unit', 40 ),
 		'case_size' => isset( $in['case_size'] ) && (int) $in['case_size'] > 1 ? min( 100000, (int) $in['case_size'] ) : 0,
 		'low_level' => $low,
 	);

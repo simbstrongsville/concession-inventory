@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Concession Inventory
  * Description:       Simple inventory for the concession stand. Count on a phone after each game, enter deliveries, let Square sales lower the expected amounts, and get a reorder list and low-stock email.
- * Version:           0.3.1
+ * Version:           0.3.2
  * Requires at least: 6.3
  * Requires PHP:      7.4
  * License:           GPL-2.0-or-later
@@ -13,8 +13,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'CINV_VERSION', '0.3.1' );
-define( 'CINV_DB_VERSION', '3' ); // Bump whenever a table changes.
+define( 'CINV_VERSION', '0.3.2' );
+define( 'CINV_DB_VERSION', '4' ); // Bump whenever a table changes.
 define( 'CINV_FILE', __FILE__ );
 define( 'CINV_DIR', plugin_dir_path( __FILE__ ) );
 define( 'CINV_URL', plugin_dir_url( __FILE__ ) );

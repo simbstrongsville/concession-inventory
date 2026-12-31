@@ -1,7 +1,7 @@
 === Concession Inventory ===
 Requires at least: 6.3
 Requires PHP: 7.4
-Stable tag: 0.3.1
+Stable tag: 0.3.2
 License: GPL-2.0-or-later
 
 Simple inventory for the concession stand: count on a phone after each game, enter deliveries, and see what to reorder.
@@ -70,4 +70,8 @@ Items are now added, edited and removed in WordPress under Inventory > Items. Se
 
 == Concession Inventory (0.3.1) ==
 
-Items with an empty "Counted by" are now set to "each", and new items start with it.
+Empty "Counted by" fields were set to "each".
+
+== Concession Inventory (0.3.2) ==
+
+Undoes 0.3.1: "Counted by" is empty again for single pieces.

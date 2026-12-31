@@ -53,7 +53,7 @@ function cinv_install_tables() {
   id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   name varchar(190) NOT NULL DEFAULT '',
   category varchar(100) NOT NULL DEFAULT '',
-  unit varchar(40) NOT NULL DEFAULT 'each',
+  unit varchar(40) NOT NULL DEFAULT '',
   case_size int(11) NOT NULL DEFAULT 0,
   low_level decimal(12,2) NULL,
   active tinyint(1) NOT NULL DEFAULT 1,
@@ -126,8 +126,10 @@ function cinv_install_tables() {
 ) $charset;"
 	);
 
-	// 0.3.1: an empty "Counted by" is now written out as "each".
-	$wpdb->query( 'UPDATE ' . cinv_table( 'items' ) . " SET unit = 'each' WHERE unit = ''" ); // phpcs:ignore WordPress.DB
+	// 0.3.1 (tables version 3) wrote "each" into every empty "Counted by"; 0.3.2 undoes it.
+	if ( '3' === (string) get_option( 'cinv_db_version' ) ) {
+		$wpdb->query( 'UPDATE ' . cinv_table( 'items' ) . " SET unit = '' WHERE unit = 'each'" ); // phpcs:ignore WordPress.DB
+	}
 
 	update_option( 'cinv_db_version', CINV_DB_VERSION );
 }
