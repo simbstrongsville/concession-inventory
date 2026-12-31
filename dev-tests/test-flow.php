@@ -101,6 +101,7 @@ ok( 'zero is a real count', st( $dog )['expected'] !== 0 && cnt( array( $dog => 
 ok( 'format cases', cinv_fmt( 110, '', 48 ), '110 (2 cases + 14)' );
 ok( 'format one case', cinv_fmt( 48, '', 48 ), '48 (1 case)' );
 ok( 'format unit', cinv_fmt( 3, 'box', 0 ), '3 boxes' );
+ok( 'format a unit typed as a plural', cinv_fmt( 3, 'bags', 0 ), '3 bags' );
 ok( 'format each', cinv_fmt( 3, 'each', 0 ), '3' );
 ok( 'sections A to Z at first', array_values( array_unique( array_column( cinv_items(), 'category' ) ) ), array( '', 'Food' ) );
 cinv_save_item( 0, array( 'name' => 'Cola', 'category' => 'Drinks' ) );

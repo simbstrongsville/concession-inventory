@@ -12,7 +12,7 @@ function cinv_fmt( $qty, $unit, $case_size ) {
 		return rtrim( rtrim( number_format( $n, 2, '.', '' ), '0' ), '.' );
 	};
 	$plural = function ( $n, $word ) {
-		if ( 1.0 === (float) $n || '' === $word ) {
+		if ( 1.0 === (float) $n || '' === $word || preg_match( '/[^s]s$/i', $word ) ) { // "bags" is already plural.
 			return $word;
 		}
 		return $word . ( preg_match( '/(s|x|ch|sh)$/i', $word ) ? 'es' : 's' );

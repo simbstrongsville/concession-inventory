@@ -32,7 +32,7 @@
 	}
 	function round(n) { return Math.round(n * 100) / 100; }
 	function plural(n, word) {
-		if (n === 1 || !word) return word || '';
+		if (n === 1 || !word || /[^s]s$/i.test(word)) return word || ''; // "bags" is already plural.
 		return word + (/(s|x|ch|sh)$/i.test(word) ? 'es' : 's');
 	}
 	function unitOf(i) { return /^each$/i.test(i.unit) ? '' : i.unit; }
@@ -134,12 +134,17 @@
 	}
 	function searchBox() { return '<input class="search" type="search" id="q" placeholder="Find an item" aria-label="Find an item" value="' + esc(query) + '">'; }
 
+	// The line under an item's name.
+	function perCase(i) { return i.case_size > 1 ? '<br><span class="meta">' + i.case_size + ' per case</span>' : ''; }
+	// Over the count box: "Bags" when the item is counted by the bag.
+	function unitLabel(i) {
+		var u = plural(2, unitOf(i));
+		return u ? u.charAt(0).toUpperCase() + u.slice(1) : i.case_size > 1 ? 'Singles' : 'How many';
+	}
+
 	function stockRow(i) {
-		var meta = i.counted_at ? 'Counted ' + when(i.counted_at) : 'Not counted yet';
-		if (i.sold) meta += ', about ' + round(i.sold) + ' sold since' + (i.counted_at ? '' : ' the first delivery');
-		if (i.expected != null && i.expected < 0) meta += '. Below zero: was a delivery missed?';
 		return '<div class="row"><span class="info"><span class="name">' + esc(i.name) + '</span>' + (i.low ? '<span class="tag">Low</span>' : '') +
-			'<br><span class="meta">' + esc(meta) + '</span></span><span class="amt">' + (i.expected == null ? '–' : amount(i.expected, i)) + '</span></div>';
+			perCase(i) + (i.expected != null && i.expected < 0 ? '<br><span class="meta">Below zero: was a delivery missed?</span>' : '') + '</span><span class="amt">' + (i.expected == null ? '–' : amount(i.expected, i)) + '</span></div>';
 	}
 	function stock() {
 		if (!S.items.length) return '<p class="empty">No items yet.</p><div class="tools"><a class="btn" href="' + esc(C.items) + '">Add items in WordPress</a></div>';
@@ -154,11 +159,8 @@
 			function box(part, label) {
 				return '<label>' + esc(label) + '<input type="number" inputmode="decimal" min="0" step="any" data-kind="' + kind + '" data-id="' + i.id + '" data-part="' + part + '" value="' + esc(v[part]) + '" aria-label="' + esc(i.name + ', ' + label) + '"></label>';
 			}
-			if (i.case_size > 1) boxes = box('c', 'Cases') + box('s', 'Singles');
-			else boxes = box('s', unitOf(i) ? plural(2, unitOf(i)) : 'How many');
-			return '<div class="row entry" id="e' + i.id + '"><span class="info"><span class="name">' + esc(i.name) + '</span><br><span class="meta">' +
-				(kind === 'count' ? (i.expected == null ? 'Not counted yet' : 'Expected ' + esc(fmt(i.expected, i))) : 'Have ' + (i.expected == null ? '–' : esc(fmt(i.expected, i)))) +
-				(i.case_size > 1 ? ', ' + i.case_size + ' per case' : '') + '</span><br><span class="gap"></span></span><span class="fields">' + boxes + '</span></div>';
+			boxes = (i.case_size > 1 ? box('c', 'Cases') : '') + box('s', unitLabel(i));
+			return '<div class="row entry" id="e' + i.id + '"><span class="info"><span class="name">' + esc(i.name) + '</span>' + perCase(i) + '</span><span class="fields">' + boxes + '</span></div>';
 		};
 	}
 	function entry(kind) {
@@ -206,7 +208,6 @@
 		var row = document.getElementById('e' + i.id), n = typed(kind, i);
 		if (!row) return;
 		row.classList.toggle('filled', n !== null);
-		row.querySelector('.gap').innerHTML = n === null ? '' : kind === 'count' ? gap(n, i.expected, i.links.length > 0, i) : 'Makes ' + esc(fmt((i.expected || 0) + n, i));
 	}
 	function updateSave() {
 		var b = document.getElementById('savebtn');

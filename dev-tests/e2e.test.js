@@ -48,7 +48,7 @@ const ok = (l, c, x) => { if (!c) fails++; console.log((c ? 'PASS ' : 'FAIL ') +
 		{ name: 'Hot dogs', cat: 'Food', size: 48, low: 1, lowCases: true, hand: 158, ties: ['HOTDOG', 'VOLDOG'] },
 		{ name: 'Hot dog buns', cat: 'Food', size: 96, low: 60, hand: 160, ties: ['HOTDOG', 'VOLDOG'] },
 		{ name: 'Nacho cheese', cat: 'Food', unit: 'bag', low: 2, hand: 5 },
-		{ name: 'Popcorn kernels', cat: 'Food', unit: 'bag', low: 3, hand: 8 },
+		{ name: 'Popcorn kernels', cat: 'Food', size: 2, unit: 'bag', low: 3, hand: 8 },
 		{ name: 'Food trays', cat: 'Supplies', size: 250, low: 100, hand: 430, ties: ['NACHO'] },
 		{ name: 'Popcorn boxes', cat: 'Supplies', size: 100, low: 100, hand: 340, ties: ['POP'] },
 		{ name: 'Napkins', cat: 'Supplies', unit: 'pack', low: 4, hand: 9 }
@@ -145,8 +145,10 @@ const ok = (l, c, x) => { if (!c) fails++; console.log((c ? 'PASS ' : 'FAIL ') +
 	await box('cheese', 's').fill('1.5');
 	await box('Napkins', 's').fill('6');
 	await box('boxes', 'c').fill('2'); await box('boxes', 's').fill('15');
-	ok('gap shows while typing', (await row('Hot dogs').innerText()).includes('9 short'), await row('Hot dogs').innerText());
-	ok('not tied says used', (await row('Napkins').innerText()).includes('3 packs used'), await row('Napkins').innerText());
+	const chips = await row('Popcorn kernels').innerText();
+	ok('case size under the name, boxes named Cases and Bags', /Popcorn kernels\s+2 per case/.test(chips) && /Cases\s+Bags/.test(chips) && !chips.includes('Expected'), chips);
+	ok('blank Counted by says Singles', /Cases\s+Singles/.test(await row('Water').innerText()));
+	ok('no expectations or gaps while typing', !/xpected|short|used|Matches/.test(await text('main')), await text('main'));
 	await p.reload(); await p.waitForSelector('#savebtn');
 	ok('typed numbers survive a reload', await box('Hot dogs', 's').inputValue() === '39');
 	await p.fill('#note', 'Varsity basketball');
@@ -160,7 +162,7 @@ const ok = (l, c, x) => { if (!c) fails++; console.log((c ? 'PASS ' : 'FAIL ') +
 	await ctx.setOffline(false);
 	await p.click('#savebtn'); await p.waitForSelector('.sheet');
 	const res = await text('.sheet');
-	ok('count saved and emailed', res.includes('emailed to admin@example.com') && res.includes('9 short') && res.includes('Counted 59 (2 cases + 11), expected 64 (2 cases + 16)'), res);
+	ok('count saved and emailed', res.includes('emailed to admin@example.com') && res.includes('9 short') && res.includes('3 packs used') && res.includes('Counted 59 (2 cases + 11), expected 64 (2 cases + 16)'), res);
 	await p.waitForTimeout(300); await shot('count-saved');
 	await p.click('.btns >> text=Done');
 	ok('one email', wp('echo count(get_option("cinv_dev_mails"));') === '1');

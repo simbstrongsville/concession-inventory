@@ -109,6 +109,11 @@ dev-tests/                 Not in the zip
 - Items are only added, edited and removed in wp-admin > Inventory > Items
   (0.3.0, Bob's request). The phone page has no item editing and there are no
   REST routes for it.
+- Under an item's name on Stock, Count and Received: only the case size, "2 per
+  case" (0.3.3, Bob's request: "only show the case sizes, not the
+  expectations"). No expected amount and no gap while counting; the gap shows
+  once the count is saved, and in History. The box next to Cases is labelled with the plural of "Counted by",
+  or "Singles" when that is empty.
 - Typed numbers live in localStorage until saved. Each save sends a key, so a
   retry on bad wifi can't save twice.
 

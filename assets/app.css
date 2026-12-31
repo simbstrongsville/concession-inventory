@@ -34,8 +34,8 @@ h2 { margin: 18px 16px 6px; font-size: 15px; color: var(--muted); }
 
 .entry { flex-wrap: wrap; }
 .entry .info { flex: 1 1 150px; }
-.fields { display: flex; gap: 8px; }
-.fields label { font-size: 13px; color: var(--muted); width: 82px; }
+.fields { display: flex; gap: 8px; align-items: flex-end; }
+.fields label { font-size: 13px; color: var(--muted); width: 82px; overflow-wrap: anywhere; }
 .fields input { display: block; width: 100%; min-height: 46px; padding: 8px 10px; border: 1px solid #b9c5bd; border-radius: 10px; background: #fff; font-size: 18px; text-align: center; color: var(--text); }
 .entry.filled { background: #f1f8f3; }
 
