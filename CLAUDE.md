@@ -1,0 +1,110 @@
+# CLAUDE.md
+
+Guide for any Claude session working on this repo. User-facing docs are
+`readme.txt`; this file is the "why" and the house rules.
+
+## What this is
+
+A WordPress plugin for the school music boosters' concession stand: one list
+of food and supplies, an after-game count on a phone, deliveries, Square sales
+that lower the expected amounts, a reorder list and a low-stock email. Same
+site and owner as `concession-menu-board` and `volunteer-signup`.
+
+What Bob asked for:
+
+- It **stands alone**: its items are not the menu board's items. The only tie
+  is that it borrows the menu board's Square token and locations when that
+  plugin is active and nothing is set here.
+- Bob counts **after each game**, some things by the case and some by each.
+- Food is given away without being recorded, so sales are an **estimate** and
+  the count is the truth. The gap is the useful number.
+- Napkins, trays and so on are in the same list, just not tied to Square.
+- Ingredient tracking "might be overkill": keep it optional and simple.
+- **Only Bob uses it**: Administrators only, no volunteer link. Ask before
+  opening it up.
+- Low stock: both a list and an email. One storage location.
+
+## Working rules (from Bob, the owner)
+
+- Bob is the only developer. **Commit and push straight to `main`. No pull
+  requests, no feature branches.** (Confirmed for this repo.)
+- **Pushing a version bump to `main` publishes a release** that the site offers
+  under Dashboard > Updates. Only bump when you mean to ship.
+- When you ship, bump `Version:` and `CINV_VERSION` in
+  `concession-inventory.php` and `Stable tag` in `readme.txt`, and add a short
+  `== Concession Inventory (x.y.z) ==` section at the end of `readme.txt`.
+- Bob talks in plain terms and isn't a PHP developer. Say where to click, and
+  show screenshots (phone 390 wide and desktop) for anything visual.
+- Nothing is ever written to Square.
+- The repo is **public**: no tokens, Square ids, site URLs, names or emails.
+- Email only through `wp_mail()` (WP Mail SMTP); no hard-coded From.
+- No build step. Plain PHP 7.4+ and vanilla ES5-style JS.
+
+## Layout
+
+```
+concession-inventory.php   Header, constants, requires
+includes/install.php       Tables, cinv_settings(), cinv_now(), access, upgrade checks
+includes/square.php        Read-only client, product list, cinv_sync_sales()
+includes/data.php          Items, counts, deliveries, cinv_calc() (the expected amount), history
+includes/mail.php          Low-stock email, cinv_fmt()
+includes/rest.php          /wp-json/cinv/v1/* (all need cinv_manage)
+includes/page.php          /concession-inventory/ page (?cinv=1 without pretty links)
+includes/admin-settings.php  wp-admin menu and Settings
+includes/updater.php       GitHub release updates (same as the menu board's)
+assets/app.js, app.css     The whole page: Stock, Count, Received, Reorder, History
+dev-tests/                 Not in the zip
+```
+
+## How the numbers work
+
+- `expected = last count + deliveries since - Square sales since`, worked out
+  on every read by `cinv_calc()`. All amounts are in **single units**; cases
+  are only for typing and showing (`cinv_fmt()` and `fmt()` in app.js must
+  stay the same).
+- Never counted: starts from the first delivery; with neither, unknown (null),
+  which is never "low".
+- Tables (`{prefix}cinv_`): `items`, `links` (item <-> Square variation with
+  `per_sale`, many to many), `batches` (one saved count or delivery), `moves`
+  (its lines), `sales` (Square lines; returns negative).
+- Counts and deliveries are ordered by move id; sales by `closed_at`. All
+  times are UTC.
+- A saved count stores `expected`, `sold` (NULL = not tied to Square, shown as
+  "used" rather than "short") and `received`, so later changes to ties don't
+  rewrite history. Two things do recalculate them: late sales, and undoing an
+  earlier entry.
+- Items are switched off (`active`), never deleted.
+
+## Square sync
+
+- `cinv_sync_sales()` runs hourly, when the page opens (at most once a minute)
+  and right before a count is saved. It looks back 3 days for late offline
+  sales; `line_key` (order + line uid) stops doubles.
+- Option `cinv_sync`: `at`, `upto`, `sig` (locations), `rebuild`, `error`. If
+  the locations change, `sales` is emptied and fetched again from the oldest
+  "last count"; saved counts are not recalculated from that partial history.
+- After an outage it carries on from `upto`, so nothing is missed. The page
+  shows a warning while Square can't be read.
+
+## The page
+
+- Typed numbers live in localStorage until saved. Each save sends a key, so a
+  retry on bad wifi can't save twice.
+
+## Releases
+
+Same as the menu board: `release.yml` publishes `v<version>` with
+`concession-inventory.zip` when the version on `main` is new, and fails if the
+two version numbers differ. The zip name and the folder inside must not
+change. Bump `CINV_DB_VERSION` when a table changes. Afterwards check
+`gh api repos/simbstrongsville/concession-inventory/releases/latest`.
+
+## Testing before you push
+
+See `dev-tests/README.md`: PHP lint, `bin/build-zip.sh`, `test-flow.php`,
+`e2e.test.js`.
+
+## Ideas not built (ask Bob first)
+
+- Shelf order for the count page; how much to order, not just what is low.
+- A count link for volunteers.
