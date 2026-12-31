@@ -41,13 +41,29 @@ add_action(
 			wp_safe_redirect( wp_login_url( cinv_page_url() ) );
 			exit;
 		}
-		if ( ! current_user_can( CINV_CAP ) ) {
-			wp_die( esc_html__( 'Only an Administrator can open the inventory.', 'concession-inventory' ), '', array( 'response' => 403 ) );
+		if ( ! current_user_can( CINV_CAP_USE ) ) {
+			wp_die( esc_html__( 'Your account can\'t open the inventory. Ask an administrator to give you the Concessions Lead role.', 'concession-inventory' ), '', array( 'response' => 403 ) );
 		}
 		cinv_output_page();
 		exit;
 	},
 	4
+);
+
+// "Inventory" in the menu board's ☰ menu, last, for people who can open it.
+add_filter(
+	'cmb_nav_links',
+	function ( $links ) {
+		if ( current_user_can( CINV_CAP_USE ) ) {
+			$links[] = array(
+				'id'    => 'cinv',
+				'label' => __( 'Inventory', 'concession-inventory' ),
+				'url'   => cinv_page_url(),
+			);
+		}
+		return $links;
+	},
+	20
 );
 
 function cinv_output_page() {
@@ -56,8 +72,9 @@ function cinv_output_page() {
 	$boot = array(
 		'api'      => rest_url( 'cinv/v1' ),
 		'nonce'    => wp_create_nonce( 'wp_rest' ),
-		'items'    => admin_url( 'admin.php?page=cinv-items' ),
-		'settings' => admin_url( 'admin.php?page=cinv-settings' ),
+		// Links into wp-admin, only for those who can open them.
+		'items'    => current_user_can( CINV_CAP ) ? admin_url( 'admin.php?page=cinv-items' ) : '',
+		'settings' => current_user_can( CINV_CAP ) ? admin_url( 'admin.php?page=cinv-settings' ) : '',
 	);
 	?>
 <!doctype html>
@@ -71,6 +88,12 @@ function cinv_output_page() {
 <meta name="apple-mobile-web-app-title" content="Inventory">
 <title><?php esc_html_e( 'Concession inventory', 'concession-inventory' ); ?></title>
 <link rel="stylesheet" href="<?php echo esc_url( CINV_URL . 'assets/app.css' . $ver ); ?>">
+<?php
+// The menu board's ☰ menu. Before 0.12.0 it could only open from the right.
+if ( function_exists( 'cmb_nav_button' ) ) {
+	cmb_nav_assets( 'cinv' );
+}
+?>
 </head>
 <body>
 <div id="app"><p class="empty"><?php esc_html_e( 'Loading…', 'concession-inventory' ); ?></p></div>

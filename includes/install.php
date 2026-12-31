@@ -159,12 +159,14 @@ add_action(
 	99
 );
 
-// Administrators only, on purpose: Bob is the only one who counts.
+// Administrators get everything. The menu board plugin's Concessions Lead role
+// (the concessions head and assistant) carries CINV_CAP_USE itself.
 add_filter(
 	'user_has_cap',
 	function ( $allcaps ) {
 		if ( ! empty( $allcaps['manage_options'] ) ) {
-			$allcaps[ CINV_CAP ] = true;
+			$allcaps[ CINV_CAP ]     = true;
+			$allcaps[ CINV_CAP_USE ] = true;
 		}
 		return $allcaps;
 	}

@@ -2,7 +2,7 @@
 /**
  * /wp-json/cinv/v1/*: everything the phone page uses. Items
  * are changed in wp-admin (admin-items.php), not here. Every route needs
- * the cinv_manage capability (logged-in cookie + nonce).
+ * the cinv_use capability (logged-in cookie + nonce).
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -25,7 +25,7 @@ add_action(
 					'methods'             => $r[0],
 					'callback'            => $r[2],
 					'permission_callback' => function () {
-						return current_user_can( CINV_CAP );
+						return current_user_can( CINV_CAP_USE );
 					},
 				)
 			);

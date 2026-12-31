@@ -20,8 +20,8 @@ What Bob asked for:
   the count is the truth. The gap is the useful number.
 - Napkins, trays and so on are in the same list, just not tied to Square.
 - Ingredient tracking "might be overkill": keep it optional and simple.
-- **Only Bob uses it**: Administrators only, no volunteer link. Ask before
-  opening it up.
+- **Bob, the concessions head and the assistant use it** (0.4.0, Bob's request),
+  always with a login. Not volunteers: ask before opening it up further.
 - Low stock: both a list and an email. One storage location.
 
 ## Working rules (from Bob, the owner)
@@ -48,7 +48,7 @@ includes/install.php       Tables, cinv_settings(), cinv_now(), access, upgrade 
 includes/square.php        Read-only client, product list, cinv_sync_sales()
 includes/data.php          Items, counts, deliveries, cinv_calc() (the expected amount), history
 includes/mail.php          Low-stock email, cinv_fmt()
-includes/rest.php          /wp-json/cinv/v1/* (all need cinv_manage)
+includes/rest.php          /wp-json/cinv/v1/* (all need cinv_use)
 includes/page.php          /concession-inventory/ page (?cinv=1 without pretty links)
 includes/admin-items.php   wp-admin Items: add, edit, add from Square, remove, bring back, drag to order
 includes/admin-settings.php  wp-admin menu and Settings
@@ -89,6 +89,16 @@ dev-tests/                 Not in the zip
   "last count"; saved counts are not recalculated from that partial history.
 - After an outage it carries on from `upto`, so nothing is missed. The page
   shows a warning while Square can't be read.
+
+## Access (0.4.0)
+
+- `cinv_use`: the phone page and all of REST. Administrators, and the menu
+  board plugin's **Concessions Lead** role, which carries the cap itself.
+- `cinv_manage`: Items and Settings in wp-admin (the Square token is there).
+  Administrators only; the phone page hides its links there for everyone else.
+- The menu board's ☰ menu: we add "Inventory" through `cmb_nav_links` (priority
+  20, so it is last) and show its button left of the title. Without the menu
+  board plugin (0.12.0+) the page works the same, just with no menu.
 
 ## The page
 

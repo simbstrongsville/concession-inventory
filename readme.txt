@@ -1,7 +1,7 @@
 === Concession Inventory ===
 Requires at least: 6.3
 Requires PHP: 7.4
-Stable tag: 0.3.3
+Stable tag: 0.4.0
 License: GPL-2.0-or-later
 
 Simple inventory for the concession stand: count on a phone after each game, enter deliveries, and see what to reorder.
@@ -14,7 +14,7 @@ Simple inventory for the concession stand: count on a phone after each game, ent
 4. Edit each item to set how many come in a case and when it is low.
 5. Open Inventory on your phone and do a first count. From then on, sales lower the expected amounts.
 
-The page is at your-site/concession-inventory/. Only Administrators can open it.
+The page is at your-site/concession-inventory/. It needs a login: Administrators, and the "Concessions Lead" role.
 
 == After a game ==
 
@@ -79,3 +79,11 @@ Undoes 0.3.1: "Counted by" is empty again for single pieces.
 == Concession Inventory (0.3.3) ==
 
 The line under each item name on Stock, Count and Received now shows the case size, like "24 per case". The box next to Cases is named after "Counted by", like "Bags". The gap from what was expected shows after you save the count, not while you type.
+
+== Concession Inventory (0.4.0) ==
+
+The page has the same ☰ menu at the top left as the menu board, sales tally and volunteer check-in pages, and those pages link here.
+
+The concessions head and assistant can now use this page: give their logins the new "Concessions Lead" role under Users. They can see stock, count, enter deliveries and see the reorder list and history. Items and settings stay with Administrators.
+
+The menu and the role need Concession Menu Board 0.12.0 or newer.

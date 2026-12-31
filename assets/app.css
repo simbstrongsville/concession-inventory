@@ -8,8 +8,9 @@ button { cursor: pointer; }
 .wrap { max-width: 860px; margin: 0 auto; }
 
 .top { position: sticky; top: 0; z-index: 5; background: var(--dark); color: #fff; padding-top: env(safe-area-inset-top); }
-.top .wrap { display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 0 8px 0 16px; }
-.top h1 { margin: 0; font-size: 19px; }
+.top .wrap { display: flex; align-items: center; gap: 6px; min-height: 52px; padding: 0 8px 0 16px; }
+.top .cmb-nav-btn { margin-left: -10px; }
+.top h1 { flex: 1; margin: 0; font-size: 19px; }
 .top a { color: #fff; padding: 12px; font-size: 15px; }
 
 main { padding: 0 0 190px; }

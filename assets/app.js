@@ -147,7 +147,7 @@
 			perCase(i) + (i.expected != null && i.expected < 0 ? '<br><span class="meta">Below zero: was a delivery missed?</span>' : '') + '</span><span class="amt">' + (i.expected == null ? '–' : amount(i.expected, i)) + '</span></div>';
 	}
 	function stock() {
-		if (!S.items.length) return '<p class="empty">No items yet.</p><div class="tools"><a class="btn" href="' + esc(C.items) + '">Add items in WordPress</a></div>';
+		if (!S.items.length) return '<p class="empty">No items yet.</p>' + (C.items ? '<div class="tools"><a class="btn" href="' + esc(C.items) + '">Add items in WordPress</a></div>' : '');
 		var h = '<div class="tools">' + searchBox() + '</div>';
 		h += sections(S.items, stockRow);
 		return h;
@@ -164,7 +164,7 @@
 		};
 	}
 	function entry(kind) {
-		if (!S.items.length) return '<p class="empty">Add items <a href="' + esc(C.items) + '">in WordPress</a> first.</p>';
+		if (!S.items.length) return C.items ? '<p class="empty">Add items <a href="' + esc(C.items) + '">in WordPress</a> first.</p>' : '<p class="empty">No items yet.</p>';
 		return '<p class="lead">' + (kind === 'count' ? 'Type what is there now. Leave an item empty to skip it.' : 'Type what came in and it is added to the stock. Enter deliveries before you count.') + '</p>' +
 			'<div class="tools">' + searchBox() + '</div>' + sections(S.items, entryRow(kind)) +
 			'<div class="save"><div class="wrap"><input id="note" data-kind="' + kind + '" maxlength="190" aria-label="Note" placeholder="' + (kind === 'count' ? 'Note, like the game' : 'Note, like the store') + '" value="' + esc(drafts[kind].note) + '">' +
@@ -177,7 +177,7 @@
 		var h = low.length ? '<div class="tools"><button class="btn ghost" data-act="copy">Copy list</button></div>' + sections(low, function (i) {
 			return '<div class="row"><span class="info"><span class="name">' + esc(i.name) + '</span><br><span class="meta">Low level is ' + esc(fmt(i.low_level, i)) + '</span></span><span class="amt">' + amount(i.expected, i, '', ' left') + '</span></div>';
 		}) : '<p class="empty">Nothing is low right now.</p>';
-		if (unset) h += '<p class="lead">' + unset + ' ' + plural(unset, 'item') + ' ' + (unset === 1 ? 'has' : 'have') + ' no low level, so ' + (unset === 1 ? 'it' : 'they') + ' will never show here. You can set one in <a href="' + esc(C.items) + '">WordPress</a>.</p>';
+		if (unset) h += '<p class="lead">' + unset + ' ' + plural(unset, 'item') + ' ' + (unset === 1 ? 'has' : 'have') + ' no low level, so ' + (unset === 1 ? 'it' : 'they') + ' will never show here.' + (C.items ? ' You can set one in <a href="' + esc(C.items) + '">WordPress</a>.' : '') + '</p>';
 		return h;
 	}
 
@@ -192,9 +192,9 @@
 
 	function render() {
 		var low = S.items.filter(function (i) { return i.low; }).length, h = '';
-		h += '<header class="top"><div class="wrap"><h1>Concession inventory</h1><a href="' + esc(C.settings) + '">Settings</a></div></header><main class="wrap">';
+		h += '<header class="top"><div class="wrap">' + (window.CMBNav ? window.CMBNav.button() : '') + '<h1>Concession inventory</h1>' + (C.settings ? '<a href="' + esc(C.settings) + '">Settings</a>' : '') + '</div></header><main class="wrap">';
 		if (S.square.connected && S.square.error) h += '<p class="warn">Square sales could not be read, so expected amounts may be too high. ' + esc(S.square.error) + '</p>';
-		else if (!S.square.connected && tab === 'stock') h += '<p class="warn">Square is not connected, so sales do not lower the stock. You can connect it in Settings.</p>';
+		else if (!S.square.connected && tab === 'stock') h += '<p class="warn">Square is not connected, so sales do not lower the stock.' + (C.settings ? ' You can connect it in Settings.' : '') + '</p>';
 		h += { stock: stock, count: function () { return entry('count'); }, receive: function () { return entry('receive'); }, reorder: reorder, history: history }[tab]();
 		h += '</main><nav class="tabs" aria-label="Pages"><div class="wrap">' + TABS.map(function (t) {
 			return '<button data-act="tab" data-tab="' + t[0] + '"' + (t[0] === tab ? ' aria-current="page"' : '') + '><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS[t[0]] + '</svg>' + (t[0] === 'reorder' && low ? '<b>' + low + '<span class="sr"> low</span></b>' : '') + '</span><span>' + t[1] + '</span></button>';
