@@ -98,6 +98,8 @@ dev-tests/                 Not in the zip
   often): one order for every page, set with "Move sections" on Stock. Option
   `cinv_section_order` holds section names; `cinv_sort()` applies it and the
   page keeps the order the server sends. New sections go last.
+- The list of Square sales not tied to any item was removed in 0.2.1 at Bob's
+  request. Don't bring it back.
 - Typed numbers live in localStorage until saved. Each save sends a key, so a
   retry on bad wifi can't save twice.
 

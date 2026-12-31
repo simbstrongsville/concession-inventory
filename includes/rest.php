@@ -54,7 +54,6 @@ function cinv_state( $sync = false ) {
 	$log = get_option( 'cinv_sync', array() );
 	return array(
 		'items'  => cinv_items(),
-		'untied' => cinv_untied_sales(),
 		'square' => array(
 			'connected' => '' !== $auth['token'],
 			'synced_at' => empty( $log['at'] ) ? null : gmdate( 'Y-m-d\TH:i:s\Z', $log['at'] ),

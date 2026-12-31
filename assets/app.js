@@ -154,11 +154,6 @@
 		if (!S.items.length) h += '<p class="empty">No items yet. ' + (S.square.connected ? 'Start with “Add from Square” for the food you sell, then add supplies like napkins and trays one at a time.' : 'Add the food and supplies you want to keep track of.') + '</p>';
 		if (sectionNames().length > 1) h += '<button class="link move" data-act="sections">Move sections</button>';
 		h += sections(S.items, stockRow);
-		if (S.items.length && S.untied.length) {
-			h += '<h2>Sold in Square but not lowering any item</h2><ul class="list">' + S.untied.map(function (u) {
-				return '<li><button class="row" data-act="untied" data-id="' + esc(u.id) + '"><span class="info"><span class="name">' + esc(u.name) + '</span></span><span class="amt"><span class="meta">' + u.qty + ' in 30 days</span></span></button></li>';
-			}).join('') + '</ul><p class="lead">Tap one to add it. To use it with an item you already have, open that item instead.</p>';
-		}
 		return h + '<button class="link" data-act="removed">Show removed items</button>';
 	}
 
@@ -419,10 +414,6 @@
 		close: closeSheet,
 		'new': function () { itemSheet({ name: '', category: '', unit: '', case_size: 0, low_level: null }); },
 		edit: function (b, id) { itemSheet(item(id)); },
-		untied: function (b) {
-			var u = S.untied.filter(function (x) { return x.id === b.getAttribute('data-id'); })[0];
-			itemSheet({ name: u.name, category: 'Food', unit: '', case_size: 0, low_level: null, links: [{ variation_id: u.id, name: u.name, per_sale: perSale(u.name) }] });
-		},
 		bulk: bulkSheet,
 		sections: sectionSheet,
 		up: function (b, n) { moveSection(n, -1); },

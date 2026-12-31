@@ -36,7 +36,7 @@ const ok = (l, c, x) => { if (!c) fails++; console.log((c ? 'PASS ' : 'FAIL ') +
 	await p.click('text=Add ticked');
 	await p.waitForSelector('li[data-name=airheads]');
 	ok('four items added, "(3 for $1)" dropped from the name', await p.locator('li[data-name]').count() === 4);
-	ok('popcorn suggested as untied', (await text('main')).includes('Popcorn') || (await text('main')).includes('Pop'));
+	ok('no list of other Square sales', !(await text('main')).includes('Sold in Square'));
 
 	const add = async (f) => {
 		await p.click('text=Add item');

@@ -139,26 +139,6 @@ function cinv_save_section_order( array $names ) {
 	update_option( 'cinv_section_order', array_values( array_unique( array_merge( $clean, (array) get_option( 'cinv_section_order', array() ) ) ) ), false );
 }
 
-/** Products sold in the last 30 days that don't lower any item. */
-function cinv_untied_sales() {
-	global $wpdb;
-	$rows = $wpdb->get_results( // phpcs:ignore WordPress.DB
-		$wpdb->prepare(
-			'SELECT s.variation_id, MAX(s.name) AS name, SUM(s.qty) AS qty FROM ' . cinv_table( 'sales' ) . ' s
-			WHERE s.closed_at >= %s AND s.variation_id NOT IN (SELECT l.variation_id FROM ' . cinv_table( 'links' ) . ' l JOIN ' . cinv_table( 'items' ) . ' i ON i.id = l.item_id WHERE i.active = 1)
-			GROUP BY s.variation_id ORDER BY qty DESC', // phpcs:ignore WordPress.DB
-			cinv_utc( cinv_now() - 30 * DAY_IN_SECONDS )
-		)
-	);
-	$out  = array();
-	foreach ( $rows as $r ) {
-		if ( $r->qty > 0 ) {
-			$out[] = array( 'id' => $r->variation_id, 'name' => $r->name, 'qty' => cinv_num( $r->qty ) );
-		}
-	}
-	return $out;
-}
-
 /**
  * Add or change an item.
  *

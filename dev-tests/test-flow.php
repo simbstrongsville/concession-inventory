@@ -96,7 +96,6 @@ ok( 'undo a count goes back to the one before', st( $dog )['counted_at'], cinv_b
 ok( 'undo keeps the delivery', st( $dog )['received'], 48 );
 cinv_delete_batch( $c1 );
 ok( 'only a delivery: starts from it', st( $dog )['expected'], 48 - 80 );
-ok( 'untied sales listed', array_column( cinv_untied_sales(), 'id' ), array() );
 ok( 'nothing to save is refused', is_wp_error( cinv_save_batch( 'count', array( array( 'item_id' => $dog, 'qty' => '' ) ) ) ), true );
 ok( 'zero is a real count', st( $dog )['expected'] !== 0 && cnt( array( $dog => 0 ) ) > 0 ? st( $dog )['expected'] : 'x', 0 );
 ok( 'format cases', cinv_fmt( 110, '', 48 ), '110 (2 cases + 14)' );

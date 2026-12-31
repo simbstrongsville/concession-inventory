@@ -243,8 +243,7 @@ function cinv_sync_sales( $max_age = 0 ) {
 		if ( $sig !== $sync['sig'] ) {
 			$wpdb->query( 'DELETE FROM ' . cinv_table( 'sales' ) ); // phpcs:ignore WordPress.DB
 			$oldest = $wpdb->get_var( 'SELECT MIN(t.m) FROM (SELECT MAX(at) AS m FROM ' . cinv_table( 'moves' ) . " WHERE kind = 'count' GROUP BY item_id) t" ); // phpcs:ignore WordPress.DB
-			// Nothing counted yet: a month of sales, so the setup page can suggest products.
-			$sync['upto']    = $oldest ? max( strtotime( $oldest . ' UTC' ), $now - 365 * DAY_IN_SECONDS ) : $now - 27 * DAY_IN_SECONDS;
+			$sync['upto']    = $oldest ? max( strtotime( $oldest . ' UTC' ), $now - 365 * DAY_IN_SECONDS ) : $now;
 			$sync['sig']     = $sig;
 			$sync['rebuild'] = 1;
 			update_option( 'cinv_sync', $sync, false );
